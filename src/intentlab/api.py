@@ -82,9 +82,9 @@ app = FastAPI(
 def branded_docs(response: HTMLResponse, content_id: str) -> HTMLResponse:
     """Keep the standard API tools inside the site's shared visual theme."""
     styles = (
-        '<meta name="theme-color" content="#0e1519">'
-        '<link rel="stylesheet" href="/static/base.css?v=ink-2">'
-        '<link rel="stylesheet" href="/static/api-docs.css?v=ink-2">'
+        '<meta name="theme-color" content="#000000">'
+        '<link rel="stylesheet" href="/static/base.css?v=comic-1">'
+        '<link rel="stylesheet" href="/static/api-docs.css?v=comic-1">'
     )
     navigation = (
         f'<a class="skip-link" href="#{content_id}">Skip to API documentation</a>'
@@ -122,21 +122,21 @@ def swagger_redirect():
 def api_reference():
     theme = {
         "colors": {
-            "primary": {"main": "#64dfc0"},
-            "success": {"main": "#64dfc0"},
-            "http": {"get": "#64dfc0", "post": "#ffac79"},
-            "responses": {"success": {"color": "#64dfc0", "backgroundColor": "#19272e"}},
-            "text": {"primary": "#f2f6f6", "secondary": "#b6c7cf"},
-            "border": {"dark": "#354951", "light": "#354951"},
+            "primary": {"main": "#9ded72"},
+            "success": {"main": "#9ded72"},
+            "http": {"get": "#9ded72", "post": "#f4c476"},
+            "responses": {"success": {"color": "#9ded72", "backgroundColor": "#161718"}},
+            "text": {"primary": "#f4f0e5", "secondary": "#b3b4af"},
+            "border": {"dark": "#414347", "light": "#414347"},
         },
         "typography": {
-            "fontFamily": "Atkinson Hyperlegible Next, system-ui, sans-serif",
-            "headings": {"fontFamily": "Atkinson Hyperlegible Next, system-ui, sans-serif"},
-            "code": {"color": "#f2f6f6", "backgroundColor": "#19272e"},
-            "links": {"color": "#64dfc0", "visited": "#64dfc0", "hover": "#ffac79"},
+            "fontFamily": "Comic Sans MS, Comic Sans, Comic Neue, cursive",
+            "headings": {"fontFamily": "Comic Sans MS, Comic Sans, Comic Neue, cursive"},
+            "code": {"color": "#f4f0e5", "backgroundColor": "#161718"},
+            "links": {"color": "#9ded72", "visited": "#9ded72", "hover": "#f4c476"},
         },
-        "sidebar": {"backgroundColor": "#19272e", "textColor": "#f2f6f6", "activeTextColor": "#64dfc0"},
-        "rightPanel": {"backgroundColor": "#0a1013", "textColor": "#f2f6f6"},
+        "sidebar": {"backgroundColor": "#161718", "textColor": "#f4f0e5", "activeTextColor": "#9ded72"},
+        "rightPanel": {"backgroundColor": "#0c0d0d", "textColor": "#f4f0e5"},
     }
     response = get_redoc_html(
         openapi_url=app.openapi_url,

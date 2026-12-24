@@ -1,12 +1,12 @@
-@import url('/static/research.css?v=ink-2');
-.audit-controls { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 1rem; margin: 1.6rem 0; }
+@import url('/static/research.css?v=comic-1');
+.audit-controls { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: .85rem; margin: 1rem 0; }
 .audit select { width: 100%; }
 .audit section .audit-note, .audit-note { font-size: .94rem; color: var(--muted); }
-.audit-summary { border-top: 1px solid var(--rule); margin: 1.5rem 0; }
-.audit-stat { display: grid; grid-template-columns: minmax(7rem, 18%) auto; align-items: baseline; gap: 1rem; padding: .78rem 0; border-bottom: 1px solid var(--line); }
+.audit-summary { border-top: 1px solid var(--rule); margin: 1rem 0; }
+.audit-stat { display: grid; grid-template-columns: minmax(7rem, 18%) auto; align-items: baseline; gap: 1rem; padding: .62rem 0; border-bottom: 1px solid var(--line); }
 .audit-stat strong { font-size: 1.2rem; color: var(--green); }
 .audit-stat span { font-size: .93rem; }
-.audit-plot { max-width: 700px; margin: 1.5rem 0; overflow-x: auto; }
+.audit-plot { max-width: 700px; margin: 1rem 0; overflow-x: auto; }
 .audit-plot svg { width: 100%; display: block; min-width: 440px; }
 .audit-plot text { font: 13px var(--sans); fill: var(--ink); }
 .audit-file input { display: block; max-width: 100%; margin-block: .45rem 1.25rem; }

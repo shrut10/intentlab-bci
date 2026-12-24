@@ -1,6 +1,6 @@
 <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="16" cy="16" r="16" fill="#64dfc0"/>
-  <g fill="#0e1519">
+  <circle cx="16" cy="16" r="16" fill="#9ded72"/>
+  <g fill="#000000">
     <circle cx="10" cy="9.5" r="1.7"/><circle cx="16" cy="9" r="1.7"/><circle cx="22" cy="9.5" r="1.7"/>
     <circle cx="8" cy="16" r="2.9"/><circle cx="16" cy="16" r="1.7"/><circle cx="24" cy="16" r="2.9"/>
     <circle cx="10" cy="22.5" r="1.7"/><circle cx="16" cy="23" r="1.7"/><circle cx="22" cy="22.5" r="1.7"/>

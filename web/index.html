@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0e1519" />
+    <meta name="theme-color" content="#000000" />
     <meta
       name="description"
       content="IntentLab by Jayashruthi Rajesh Babu (Shruthi): a recorded EEG brain computer interface experiment with motor imagery predictions, confidence controls and evaluation"
@@ -17,12 +17,12 @@
     <meta property="og:title" content="IntentLab | EEG &amp; BCI by Jayashruthi Rajesh Babu" />
     <meta property="og:description" content="IntentLab by Jayashruthi Rajesh Babu (Shruthi): a recorded EEG brain computer interface experiment with motor imagery predictions, confidence controls and evaluation" />
     <meta property="og:url" content="https://intentlab-bci.vercel.app/" />
-    <meta property="og:image" content="https://jayashruthi.com/projects/intentlab.png?v=ink-2" />
+    <meta property="og:image" content="https://jayashruthi.com/projects/intentlab.png?v=comic-1" />
     <meta property="og:image:alt" content="IntentLab recorded EEG decoding and confidence controls, by Jayashruthi Rajesh Babu" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="IntentLab | EEG &amp; BCI by Jayashruthi Rajesh Babu" />
     <meta name="twitter:description" content="IntentLab by Jayashruthi Rajesh Babu (Shruthi): a recorded EEG brain computer interface experiment with motor imagery predictions, confidence controls and evaluation" />
-    <meta name="twitter:image" content="https://jayashruthi.com/projects/intentlab.png?v=ink-2" />
+    <meta name="twitter:image" content="https://jayashruthi.com/projects/intentlab.png?v=comic-1" />
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -79,21 +79,29 @@
 }
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/static/styles.css?v=ink-2" />
-    <link rel="stylesheet" href="/static/trial-explorer.css?v=ink-2" />
-    <link rel="stylesheet" href="/static/reflections.css?v=ink-2" />
-    <script src="/static/trial-explorer.js?v=ink-2" defer></script>
-    <script src="/static/reflections.js?v=ink-2" defer></script>
-    <script src="/static/app.js?v=ink-2" defer></script>
-      <script defer src="/static/navigation.js?v=ink-2"></script>
+    <link rel="stylesheet" href="/static/styles.css?v=comic-1" />
+    <link rel="stylesheet" href="/static/trial-explorer.css?v=comic-1" />
+    <link rel="stylesheet" href="/static/reflections.css?v=comic-1" />
+    <script src="/static/trial-explorer.js?v=comic-1" defer></script>
+    <script src="/static/reflections.js?v=comic-1" defer></script>
+    <script src="/static/app.js?v=comic-1" defer></script>
+    <script defer src="/static/navigation.js?v=comic-1"></script>
   </head>
-  <body>
+  <body class="lab">
     <a class="skip-link" href="#studio">Skip to the experiment</a>
     <header class="site-header">
       <a class="brand" href="#top" aria-label="IntentLab home">IntentLab</a>
       <nav aria-label="Main navigation">
-        <a href="#studio">Experiment</a><a href="#evidence">Results</a
-        ><a href="/research">Research</a><a href="/research/unseen">New participants</a><a href="/research/commands">Command audit</a><a href="#reflections">Reflections</a><a href="https://jayashruthi.com">Portfolio</a>
+        <a href="#studio">Experiment</a>
+        <a href="#evidence">Results</a>
+        <a href="/research">Research</a>
+        <a href="/research/unseen">New participants</a>
+        <a href="/research/commands">Command audit</a>
+        <a href="/research/adaptation">Calibration</a>
+        <a href="/research/pretraining">Pretraining</a>
+        <a href="/research/reliability">Reliability</a>
+        <a href="#reflections">Reflections</a>
+        <a href="https://jayashruthi.com">Portfolio</a>
       </nav>
       <a
         class="source-link"
@@ -108,7 +116,7 @@
       <section class="introduction page-width">
         <div class="introduction-copy">
           <h1>Can EEG tell which hand you imagined moving?</h1>
-          <p class="hero-description">I built IntentLab around EEG recordings of people asked to imagine closing their left or right fist. The bit I kept coming back to was how sure the model should be before I let it move a cursor.</p>
+          <p class="hero-description">I trained a decoder on EEG from people who were asked to imagine closing their left or right fist. It always gives me a prediction, so I wanted to see how often I could trust it to move a cursor.</p>
           <p class="study-credit">By <a href="https://jayashruthi.com">Jayashruthi Rajesh Babu</a> · <a href="/research">Study methods and results</a></p>
         </div>
         <div class="recording-key">
@@ -172,7 +180,7 @@
           <div class="section-heading">
             <h2>EEG replay</h2>
             <p>
-              I picked six recordings per person from <a href="https://physionet.org/content/eegmmidb/1.0.0/">PhysioNet</a> so you can compare models on the same few seconds of EEG. I keep the cue out of the model and use it afterwards to check whether its prediction matched the hand on the screen.
+              I picked six trials per person from <a href="https://physionet.org/content/eegmmidb/1.0.0/">PhysioNet</a> so I could compare models on the same three seconds of EEG. I use the cue afterwards to check which hand the model should have picked.
             </p>
           </div>
           <div class="control-strip">
@@ -278,6 +286,7 @@
               ><input
                 type="range"
                 id="threshold"
+                aria-describedby="threshold-note"
                 min="50"
                 max="99"
                 step="1"
@@ -285,11 +294,11 @@
                 disabled
               />
               <p class="small-note" id="threshold-note">
-                The slider changes how much confidence a prediction needs to move the cursor.
+                I gave the model a cursor to move. When I run a trial or replay all six, the dot moves towards the predicted hand if the score reaches the cutoff, even if the model picked the wrong hand.
               </p>
               <div class="cursor-demo">
                 <div class="cursor-head">
-                  <span>Command replay</span
+                  <span>Simulated cursor</span
                   ><span id="command-state">Waiting</span>
                 </div>
                 <div class="cursor-track" id="cursor-track">
@@ -308,8 +317,9 @@
                   ><button class="text-button" id="reset-button">Reset</button>
                 </div>
                 <p id="replay-status" class="small-note" aria-live="polite">
-                  On participant 010’s sixth trial the compact CNN scores the right hand at 74.9% on the original EEG. That’s why the cursor stays put at 75% but moves at 74%.
+                  On participant 010’s sixth trial the compact CNN scores the right hand at 74.9% on the original EEG. Running that trial at 74% sends a right command that the default 75% would block.
                 </p>
+                <a class="more-link" href="/research">More on IntentLab <span aria-hidden="true">→</span></a>
                 <details class="timings">
                   <summary>How long did the prediction take?</summary>
                   <p class="small-note"><span id="latency">Server processing N/A</span><br />

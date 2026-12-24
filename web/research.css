@@ -1,24 +1,27 @@
-@import url('/static/base.css?v=ink-2');
+@import url('/static/base.css?v=comic-1');
 
 /* The full measure is for the data, with a narrower column for prose. */
 .report, .command-page, .report-footer {
-  width: min(calc(100% - 2 * var(--gutter)), 1000px);
+  width: min(calc(100% - 2 * var(--gutter)), var(--measure));
   margin: auto;
 }
-.report, .command-page { padding-top: clamp(2rem, 4vw, 3.55rem); }
-.report-heading, .command-heading { padding-bottom: 1.85rem; }
+.report-heading, .command-heading {
+  margin-bottom: var(--gap);
+  border: 1px solid var(--edge);
+  background: var(--panel);
+  padding: var(--pad);
+}
 .report h1, .command-heading h1 {
-  font-size: clamp(1.62rem, 2.45vw, 2.12rem);
+  font-size: clamp(1.52rem, 2.4vw, 1.8rem);
   line-height: 1.19;
-  letter-spacing: -.02em;
   max-width: 46ch;
-  margin: 0 0 1.1rem;
+  margin: 0 0 .75rem;
 }
 .report-subtitle, .lead {
-  font-size: clamp(1.02rem, 1.4vw, 1.09rem);
+  font-size: 1.04rem;
   line-height: 1.55;
-  max-width: 75ch;
-  margin: 0 0 1.2rem;
+  max-width: 82ch;
+  margin: 0 0 .8rem;
 }
 .byline, .report-status, .scope-note { font-size: .94rem; max-width: 82ch; margin: .18rem 0; }
 .report-status, .scope-note { color: var(--muted); }
@@ -26,42 +29,69 @@
   display: flex;
   flex-wrap: wrap;
   gap: .6rem 1.5rem;
-  margin: 1.5rem 0 0;
+  margin: .95rem 0 0;
   font-size: .94rem;
 }
 .report-contents { margin: 1rem 0 1.3rem; padding-bottom: .3rem; }
 .report-contents a { display: inline-block; padding-block: .25rem; }
 .related-studies, .study-update {
-  background: var(--wash);
-  padding: .86rem 1.15rem;
-  margin: 0 0 2rem;
+  background: var(--cap);
+  border: 1px solid var(--seam);
+  padding: .72rem var(--pad);
+  margin: 0 0 var(--gap);
   font-size: .94rem;
 }
 .related-studies summary { color: var(--green); font-weight: bold; }
 .related-studies li { margin: .6rem 0; }
 .study-update p { margin: 0; max-width: 88ch; }
 .report > section, .audit-section {
-  margin: 0 0 clamp(2rem, 4vw, 3.4rem);
-  padding-top: 1.45rem;
-  border-top: 1px solid var(--rule);
+  margin-bottom: var(--gap);
+  background: var(--panel);
+  padding: var(--pad);
+  border: 1px solid var(--seam);
+}
+@media screen {
+  .abstract, .report > #results, .audit > #explorer, #timeline-section {
+    --thread: var(--lilac); --seam: #50445f; --cap: #151119;
+  }
+  .references, #limitations, #limits, #methods, #reuse {
+    --thread: var(--orange); --seam: #5d4f38; --cap: #19150f;
+  }
 }
 .report h2, .command-page h2 {
-  font-size: clamp(1.32rem, 2vw, 1.55rem);
-  margin: 0 0 1rem;
+  font-size: 1.22rem;
+  color: var(--thread);
+  margin: 0 0 .75rem;
 }
-.report h3, .command-page h3 { font-size: 1.2rem; margin: 1.7rem 0 .7rem; }
+.report > section > h2, .audit-section > h2, .audit-section > .section-heading {
+  margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) .85rem;
+  background: var(--cap);
+  border-bottom: 1px solid var(--seam);
+  padding: .65rem var(--pad);
+}
+.report > section > h2, .audit-section > h2 {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+}
+.report > section > h2::after, .audit-section > h2::after {
+  content: "";
+  flex: 1;
+  border-top: 1px dashed var(--thread);
+  opacity: .46;
+}
+.report h3, .command-page h3 { font-size: 1.09rem; margin: 1.2rem 0 .55rem; }
 .report section p, .section-intro, .methods p {
-  font-size: 1.04rem;
-  line-height: 1.7;
-  margin: .85rem 0 1rem;
+  font-size: 1rem;
+  line-height: 1.58;
+  margin: .75rem 0;
   max-width: 79ch;
 }
-.report > .abstract { border-top: 1px solid var(--rule); }
 .report section > :last-child { margin-bottom: 0; }
 .citation { font-size: .84em; white-space: nowrap; }
 .report-table-wrap, .table-scroll {
   max-width: 100%;
-  margin: 1.45rem 0;
+  margin: 1.1rem 0;
   overflow-x: auto;
 }
 .report-table, .audit-table {
@@ -77,7 +107,7 @@
 :is(.report-table, .audit-table) :is(th,td) {
   text-align: left;
   line-height: 1.55;
-  padding: .78rem .75rem;
+  padding: .62rem .65rem;
   border-block-end: 1px solid var(--line);
 }
 :is(.report-table, .audit-table) thead { background: var(--wash); }
@@ -113,7 +143,7 @@
   color: var(--ink);
   background: var(--paper);
   padding: .55rem .85rem;
-  border-radius: 2px;
+  border-radius: 0;
   cursor: pointer;
   font: .96rem/1.42 var(--sans);
 }
@@ -124,7 +154,6 @@
 }
 :is(.command-page, .audit) :disabled { opacity: .62; cursor: wait; }
 @media (max-width: 660px) {
-  .report section p, .section-intro, .methods p { font-size: 1rem; }
   :is(.report-table, .audit-table) :is(th,td) { padding-inline: .55rem; }
   .report-table-wrap svg { min-width: 350px; }
 }

@@ -257,7 +257,7 @@ if (typeof document !== "undefined") {
   const $ = id => document.getElementById(id);
   const stateLabels = {idle: "Instructed rest", left: "Imagine left", right: "Imagine right", other: "Other task", unknown: "Unknown annotation"};
   const outcomeLabels = {correct: "Correct", wrong_hand: "Wrong hand", idle: "During instructed rest", other: "During another task", unknown: "Unknown annotation"};
-  const phaseColours = {idle: "#718e9f", left: "var(--green)", right: "var(--orange)", other: "#f6d15c", unknown: "#af97c9"};
+  const phaseColours = {idle: "#718e9f", left: "var(--green)", right: "var(--orange)", other: "var(--other-task)", unknown: "#af97c9"};
   let published = null, audit = null, local = false, loadToken = 0;
   const originalLead = document.querySelector(".lead").textContent;
   const format = (value, digits = 1) => value === null ? "—" : Number(value).toLocaleString("en-GB", {maximumFractionDigits: digits, minimumFractionDigits: digits});

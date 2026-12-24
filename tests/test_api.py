@@ -106,9 +106,14 @@ def test_static_app_and_docs_are_available(client):
     assert client.get("/static/styles.css").status_code == 200
     assert client.get("/static/base.css").status_code == 200
     style = client.get("/static/base.css").text
-    assert "Atkinson Hyperlegible Next" in style and "color-scheme: dark" in style
-    font = client.get("/static/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2")
-    assert font.status_code == 200 and font.content.startswith(b"wOF2")
+    assert "Comic Sans MS" in style and "Comic Neue" in style and "color-scheme: dark" in style
+    for weight in (400, 700):
+        path = f"/static/fonts/comic-neue-latin-{weight}-normal.woff2"
+        assert path in style
+        font = client.get(path)
+        assert font.status_code == 200 and font.content.startswith(b"wOF2")
+    assert 'aria-describedby="threshold-note"' in page.text
+    assert 'href="/research">More on IntentLab' in page.text
     assert client.get("/favicon.svg").status_code == 200
     assert "/api/predict" in client.get("/openapi.json").json()["paths"]
     for path in ("/docs", "/redoc"):

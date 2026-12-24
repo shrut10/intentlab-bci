@@ -3,6 +3,26 @@
   const header = document.querySelector("body > .site-header, body > .report-nav");
   const links = header?.querySelector("nav");
   if (!links) return;
+  // Keep a local section highlighted while scrolling the experiment.
+  const sections = Array.from(links.querySelectorAll('a[href^="#"]'), link => ({
+    link, section: document.getElementById(link.hash.slice(1)),
+  })).filter(({ section }) => section);
+  if (sections.length) {
+    let current;
+    function updateCurrent() {
+      const active = sections.filter(({ section }) =>
+        section.getBoundingClientRect().top <= window.innerHeight * .35
+      ).pop() || sections[0];
+      if (current === active.link) return;
+      current?.removeAttribute("aria-current");
+      current = active.link;
+      current.setAttribute("aria-current", "location");
+    }
+    window.addEventListener("scroll", updateCurrent, { passive: true });
+    window.addEventListener("resize", updateCurrent);
+    updateCurrent();
+  }
+
   const toggle = document.createElement("button");
   toggle.type = "button";
   toggle.className = "menu-toggle";

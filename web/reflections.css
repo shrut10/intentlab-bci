@@ -7,7 +7,7 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(10rem, 1fr) minmax(0, 3fr);
-  gap: clamp(1rem, 4vw, 4rem);
+  gap: var(--gap);
   margin-inline-start: 5px;
   padding: 0 0 1.25rem clamp(1.25rem, 3vw, 2.5rem);
   border-inline-start: 1px solid var(--line);
@@ -49,12 +49,14 @@
 }
 #reflections-list article {
   min-width: 0;
-  padding-block: 1.35rem;
-  border-bottom: 1px solid var(--line);
+  padding: var(--pad);
+  background: var(--panel);
+  border: 1px solid var(--edge);
 }
 #reflections-list h3 {
   margin: 0;
-  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-size: 1.2rem;
+  color: var(--thread);
   line-height: 1.25;
   text-wrap: balance;
 }
@@ -130,7 +132,7 @@
     padding-top: 0;
   }
   #reflections-list article {
-    padding-block: .85rem 1.75rem;
+    margin-top: .55rem;
   }
   #reflections-list li::before {
     inset-block-start: .55rem;

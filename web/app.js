@@ -235,7 +235,7 @@ function drawWaveform() {
   const muted = colours.getPropertyValue("--muted");
   ctx.fillStyle = colours.getPropertyValue("--paper");
   ctx.fillRect(0, 0, w, h);
-  ctx.font = `12px ${colours.fontFamily}`;
+  ctx.font = `13px ${colours.fontFamily}`;
   ctx.lineWidth = 1;
   for (let i = 0; i <= 6; i++) {
     const x = left + ((right - left) * i) / 6;
@@ -261,7 +261,7 @@ function drawWaveform() {
     const dropped = state.prediction.drop_channel === name;
     const highlighted = name === "C3" || name === "C4";
     ctx.fillStyle = dropped ? muted : highlighted ? orange : green;
-    ctx.font = `${highlighted ? 'bold ' : ''}12px ${colours.fontFamily}`;
+    ctx.font = `${highlighted ? 'bold ' : ''}13px ${colours.fontFamily}`;
     ctx.textAlign = "left";
     ctx.fillText(name, 2, y + 3);
     ctx.strokeStyle = colours.getPropertyValue("--wash");
@@ -535,8 +535,6 @@ async function initialise() {
     );
     $("threshold").value = Math.round(overview.threshold * 100);
     $("threshold-value").textContent = pct(overview.threshold, 0);
-    $("threshold-note").textContent =
-      "The slider changes what gets through to the cursor when you press Run decoder or replay the six trials.";
     [
       "subject-select",
       "trial-select",

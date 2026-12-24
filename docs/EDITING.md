@@ -95,7 +95,7 @@ The [interactive map](https://intentlab-bci.vercel.app/#trial-explorer) uses the
 
 ## Shared typography and layout
 
-IntentLab serves Atkinson Hyperlegible Next from its own web/fonts folder, with a system font as backup. The print stylesheet uses a light background. Change the background, rules and chart colours in `web/base.css`. The nine dots in `web/favicon.svg` correspond to the selected electrodes, with C3 and C4 enlarged.
+IntentLab uses the portfolio’s Comic Sans stack, with regular and bold Comic Neue served from `web/fonts` when Comic Sans is unavailable. The desktop navigation sits beside the experiment and the reports. Below 1100 pixels it folds into the Menu button, or stays visible when JavaScript is disabled. The print stylesheet uses a light background. Change the background, rules and chart colours in `web/base.css`. The nine dots in `web/favicon.svg` correspond to the selected electrodes, with C3 and C4 enlarged.
 
 `web/base.css` supplies the shared palette and fonts, `web/styles.css` controls the demo layout, and `web/research.css` controls all report layouts, with audit details in `web/reliability.css` and API documentation in `web/api-docs.css`
 

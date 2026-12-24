@@ -5,18 +5,19 @@
   --te-rule: color-mix(in srgb, var(--ink) 15%, transparent);
   display: grid;
   grid-template-columns: minmax(19rem, .8fr) minmax(0, 1.5fr);
-  gap: 1.5rem clamp(1.5rem, 3.5vw, 3.5rem);
-  padding: clamp(1rem, 2.5vw, 2rem);
+  gap: 1.5rem clamp(1rem, 2vw, 2rem);
+  padding: var(--pad);
   margin: 0 0 1.5rem;
-  background: var(--wash);
-  border-block: 1px solid var(--rule);
+  background: var(--panel);
+  border: 1px solid var(--seam);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 #trial-explorer:empty { display: none; }
 #trial-explorer h3 {
   margin: 0 0 .75rem;
-  font-size: clamp(1.35rem, 2vw, 1.7rem);
+  font-size: 1.32rem;
+  color: var(--thread);
   line-height: 1.2;
 }
 #trial-explorer p {
