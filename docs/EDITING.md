@@ -95,7 +95,9 @@ The [interactive map](https://intentlab-bci.vercel.app/#trial-explorer) uses the
 
 ## Shared typography and layout
 
-IntentLab uses the portfolio’s Comic Sans stack, with regular and bold Comic Neue served from `web/fonts` when Comic Sans is unavailable. The desktop navigation sits beside the experiment and the reports. Below 1100 pixels it folds into the Menu button, or stays visible when JavaScript is disabled. The print stylesheet uses a light background. Change the background, rules and chart colours in `web/base.css`. The nine dots in `web/favicon.svg` correspond to the selected electrodes, with C3 and C4 enlarged.
+IntentLab uses the portfolio’s Comic Sans stack, with regular and bold Comic Neue served from `web/fonts` when Comic Sans is unavailable. The desktop navigation sits beside the experiment and the reports. Below 1100 pixels it folds into the Menu button, or stays visible when JavaScript is disabled. The print stylesheet uses a light background. Change the background, rules and chart colours in `web/base.css`. Blue and orange distinguish the left and right hand in the cursor and session timeline. Green circles and red diamonds distinguish correct and incorrect commands.
+
+The header uses four clay brain frames in `web/brain.webp`. The top row shows the dim and partly lit brain, with the brighter frames below. The animation pauses on hover and keyboard focus. The browser tab, footer and reduced motion view use the static `web/brain-icon.png`. The original `/favicon.svg` address serves the same PNG embedded in an SVG for older links. If you change the PNG, replace its Base64 value in `web/favicon.svg` as well. The static asset test checks that they match.
 
 `web/base.css` supplies the shared palette and fonts, `web/styles.css` controls the demo layout, and `web/research.css` controls all report layouts, with audit details in `web/reliability.css` and API documentation in `web/api-docs.css`
 

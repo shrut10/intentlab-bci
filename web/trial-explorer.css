@@ -1,7 +1,7 @@
 #trial-explorer {
   --te-mark: var(--green);
-  --te-error: var(--orange);
-  --te-wait: #93a7b0;
+  --te-error: var(--red);
+  --te-wait: #abb0b5;
   --te-rule: color-mix(in srgb, var(--ink) 15%, transparent);
   display: grid;
   grid-template-columns: minmax(19rem, .8fr) minmax(0, 1.5fr);

@@ -18,9 +18,9 @@
   --copy: #deded7;
   --muted: #b3b4af;
   --green: #9ded72;
-  --orange: #f4c476;
-  --lilac: #c7adf6;
-  --mint: #8fdba8;
+  --orange: #ff943f;
+  --blue: #56baff;
+  --red: #ff625e;
   --line: #303235;
   --edge: #414347;
   --rule: #75777a;
@@ -65,7 +65,7 @@ summary::marker { color: var(--green); }
   background: var(--wash);
 }
 .skip-link:focus { top: 10px; }
-::selection { background: var(--lilac); color: #000; }
+::selection { background: var(--blue); color: #000; }
 :where(p, h1, h2, h3, summary) { overflow-wrap: anywhere; }
 :where(h1, h2, h3) { text-wrap: pretty; line-height: 1.27; color: var(--ink); }
 .page-width, .site-header, .report-nav, .api-docs-header {
@@ -91,10 +91,28 @@ body :is(.brand, .report-brand, .api-docs-brand) {
 }
 :is(.brand, .report-brand, .api-docs-brand)::before {
   content: "";
-  background: url("/favicon.svg") center / contain no-repeat;
-  width: 1.13em;
-  height: 1.13em;
+  width: 44px;
+  aspect-ratio: 1;
+  flex: none;
+  background: url("/static/brain-icon.png") center / contain no-repeat;
 }
+/* Each quadrant is a separate clay exposure, read left to right and back. */
+@keyframes brain-light {
+  0%, 84%, 100% { background-position: 0 0; }
+  18%, 75% { background-position: 100% 0; }
+  27%, 66% { background-position: 0 100%; }
+  36% { background-position: 100% 100%; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  header > :is(.brand, .report-brand, .api-docs-brand)::before {
+    background: url("/static/brain.webp") 100% 100% / 200% 200% no-repeat;
+    animation: brain-light 3.2s steps(1, end) infinite;
+  }
+  header > :is(.brand, .report-brand, .api-docs-brand):is(:hover, :focus-visible)::before {
+    animation-play-state: paused;
+  }
+}
+footer .brand::before { width: 1.35em; }
 header > nav { display: flex; flex-wrap: wrap; gap: clamp(12px, 1.45vw, 22px); }
 header > nav a, .source-link {
   min-height: 44px;
@@ -119,7 +137,7 @@ header .menu-toggle { display: none; }
     width: min(1220px, 100% - 4rem);
     margin: clamp(1.6rem, 3vw, 2.6rem) auto;
     display: grid;
-    grid-template-columns: 152px minmax(0, 1fr);
+    grid-template-columns: 10.25rem minmax(0, 1fr);
     column-gap: clamp(1.55rem, 3vw, 2.6rem);
     align-items: start;
     --gutter: 0px;
@@ -137,7 +155,7 @@ header .menu-toggle { display: none; }
     scrollbar-width: thin;
     border: 0;
   }
-  .lab > header :is(.brand, .report-brand) { padding: 4px; font-size: 1.36rem; }
+  .lab > header :is(.brand, .report-brand) { gap: .35rem; padding: 2px; font-size: 1.28rem; }
   .lab > header nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; }
   .lab > header nav a {
     overflow-wrap: anywhere;
@@ -157,7 +175,7 @@ header .menu-toggle { display: none; }
   .lab > header nav a:hover, .lab > header nav a:focus-visible {
     color: var(--ink);
     border-color: var(--orange);
-    background: #1b1812;
+    background: #20150b;
     text-decoration: underline;
   }
   .lab > header a:focus-visible { outline-offset: -3px; }
@@ -189,7 +207,7 @@ header .menu-toggle { display: none; }
   header nav#site-links a, .source-link { border-top: 1px solid var(--line); }
 }
 @media print {
-  :root { --gutter: 0px; --paper: white; --copy: #222; --panel: white; --cap: white; --seam: #aaa; --lilac: #43366e; --mint: #15533b; --ink: #000; --muted: #333; --green: #005b70; --orange: #ad401e; --line: #b8c2c9; --wash: #eef3f2; color-scheme: light; }
+  :root { --gutter: 0px; --paper: white; --copy: #222; --panel: white; --cap: white; --seam: #aaa; --blue: #004f82; --red: #a12225; --ink: #000; --muted: #333; --green: #005b70; --orange: #ad401e; --line: #b8c2c9; --wash: #eef3f2; color-scheme: light; }
   .site-header, .report-nav, .api-docs-header, .skip-link { display: none; }
   h1, h2, h3 { break-after: avoid; }
   tr, figure { break-inside: avoid; }

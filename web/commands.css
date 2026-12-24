@@ -1,10 +1,10 @@
-@import url('/static/research.css?v=comic-1');
+@import url('/static/research.css?v=moon-1');
 
-.command-page { --other-task: #e97897; }
+.command-page { --other-task: #bb9aec; --idle: #83878a; --unknown: #deded7; }
 .command-page .section-heading h2 { margin: 0; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; }
 .status-line, .provenance, .small-note { font-size: .91rem; color: var(--muted); line-height: 1.6; max-width: 85ch; }
-.error-message { background: #ffede7; color: #852b13; padding: 1rem; overflow-wrap: anywhere; }
+.error-message { background: #200e0e; color: var(--red); border: 1px solid currentColor; padding: 1rem; overflow-wrap: anywhere; }
 .controls { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; margin: 1.4rem 0; }
 .controls label { flex: 1 1 220px; max-width: 430px; }
 .controls select { max-width: 100%; }
@@ -30,15 +30,15 @@
 .legend { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .8rem 1.35rem; font-size: .87rem; margin: 1.3rem 0 1rem; }
 .legend li { display: flex; align-items: center; gap: .5rem; }
 .swatch { display: inline-block; width: 14px; height: 14px; }
-.swatch.idle { background: #718e9f; }
-.swatch.left { background: var(--green); }
+.swatch.idle { background: var(--idle); }
+.swatch.left { background: var(--blue); }
 .swatch.right { background: var(--orange); }
 .swatch.other { background: var(--other-task); }
-.swatch.unknown { background: #af97c9; }
-.swatch.gap { background: #51383d; border: 2px dashed #f4989e; }
+.swatch.unknown { background: var(--unknown); }
+.swatch.gap { background: #5c2222; border: 2px dashed var(--red); }
 .marker-key { font-size: 1rem; line-height: 1; }
 .marker-key.correct { color: var(--green); }
-.marker-key.incorrect { color: var(--orange); }
+.marker-key.incorrect { color: var(--red); }
 .file-controls { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0; }
 .file-button { position: relative; }
 .file-button:focus-within { outline: 2px solid var(--orange); outline-offset: 4px; }

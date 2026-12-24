@@ -141,6 +141,8 @@ async function decode(moveCursor = false) {
       $("scalp").replaceChildren();
       $("spectrum").replaceChildren();
       $("decision-title").textContent = "Prediction unavailable";
+      $("command-state").textContent = "Unavailable";
+      delete $("command-state").dataset.outcome;
       $("decision-explanation").textContent =
         "You can retry this recording with Run decoder";
       stopReplay();
@@ -182,6 +184,9 @@ function renderPrediction(prediction, moveCursor, roundTripMs) {
   $("decision-explanation").textContent = prediction.accepted
     ? `${choice} and its confidence of ${score} meets the ${threshold} threshold.`
     : `${choice}, but ${reason} the ${threshold} threshold.`;
+  $("command-state").dataset.outcome = prediction.accepted
+    ? (agrees ? "correct" : "incorrect")
+    : "abstained";
   $("command-state").textContent = prediction.accepted
     ? `${label} ${label === "left" ? "←" : "→"}`
     : "Abstained";

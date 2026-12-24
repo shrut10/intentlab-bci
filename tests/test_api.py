@@ -1,3 +1,4 @@
+import base64
 import csv
 import io
 from pathlib import Path
@@ -97,6 +98,34 @@ def test_signal_download_matches_the_served_data(client, identifier):
     assert float(rows[1][1]) == pytest.approx(waveform[0][0], abs=1e-4)
 
 
+def test_brain_assets_and_tab_icon(client):
+    icon_path = "/static/brain-icon.png"
+    icon = client.get(icon_path)
+    assert icon.headers["content-type"] == "image/png"
+    assert icon.content.startswith(b"\x89PNG\r\n\x1a\n")
+    legacy = client.get("/favicon.svg")
+    assert legacy.headers["content-type"] == "image/svg+xml"
+    assert base64.b64encode(icon.content) in legacy.content
+    sheet = client.get("/static/brain.webp")
+    assert sheet.headers["content-type"] == "image/webp"
+    assert sheet.content[:4] == b"RIFF" and sheet.content[8:12] == b"WEBP"
+    style = client.get("/static/base.css").text
+    assert icon_path in style and "/static/brain.webp" in style
+    assert "prefers-reduced-motion: no-preference" in style
+    for path in (
+        "/",
+        "/research",
+        "/research/commands",
+        "/research/unseen",
+        "/research/adaptation",
+        "/research/pretraining",
+        "/research/reliability",
+        "/docs",
+        "/redoc",
+    ):
+        assert f'href="{icon_path}"' in client.get(path).text
+
+
 def test_static_app_and_docs_are_available(client):
     page = client.get("/")
     assert page.status_code == 200 and 'id="subject-select"' in page.text
@@ -114,7 +143,6 @@ def test_static_app_and_docs_are_available(client):
         assert font.status_code == 200 and font.content.startswith(b"wOF2")
     assert 'aria-describedby="threshold-note"' in page.text
     assert 'href="/research">More on IntentLab' in page.text
-    assert client.get("/favicon.svg").status_code == 200
     assert "/api/predict" in client.get("/openapi.json").json()["paths"]
     for path in ("/docs", "/redoc"):
         documentation = client.get(path)

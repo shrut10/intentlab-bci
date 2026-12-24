@@ -83,8 +83,8 @@ def branded_docs(response: HTMLResponse, content_id: str) -> HTMLResponse:
     """Keep the standard API tools inside the site's shared visual theme."""
     styles = (
         '<meta name="theme-color" content="#000000">'
-        '<link rel="stylesheet" href="/static/base.css?v=comic-1">'
-        '<link rel="stylesheet" href="/static/api-docs.css?v=comic-1">'
+        '<link rel="stylesheet" href="/static/base.css?v=moon-1">'
+        '<link rel="stylesheet" href="/static/api-docs.css?v=moon-1">'
     )
     navigation = (
         f'<a class="skip-link" href="#{content_id}">Skip to API documentation</a>'
@@ -105,7 +105,7 @@ def api_documentation():
         get_swagger_ui_html(
             openapi_url=app.openapi_url,
             title="IntentLab API",
-            swagger_favicon_url="/favicon.svg",
+            swagger_favicon_url="/static/brain-icon.png",
             oauth2_redirect_url=app.swagger_ui_oauth2_redirect_url,
             swagger_ui_parameters={"syntaxHighlight.theme": "obsidian"},
         ),
@@ -124,7 +124,7 @@ def api_reference():
         "colors": {
             "primary": {"main": "#9ded72"},
             "success": {"main": "#9ded72"},
-            "http": {"get": "#9ded72", "post": "#f4c476"},
+            "http": {"get": "#9ded72", "post": "#ff943f"},
             "responses": {"success": {"color": "#9ded72", "backgroundColor": "#161718"}},
             "text": {"primary": "#f4f0e5", "secondary": "#b3b4af"},
             "border": {"dark": "#414347", "light": "#414347"},
@@ -133,7 +133,7 @@ def api_reference():
             "fontFamily": "Comic Sans MS, Comic Sans, Comic Neue, cursive",
             "headings": {"fontFamily": "Comic Sans MS, Comic Sans, Comic Neue, cursive"},
             "code": {"color": "#f4f0e5", "backgroundColor": "#161718"},
-            "links": {"color": "#9ded72", "visited": "#9ded72", "hover": "#f4c476"},
+            "links": {"color": "#9ded72", "visited": "#9ded72", "hover": "#ff943f"},
         },
         "sidebar": {"backgroundColor": "#161718", "textColor": "#f4f0e5", "activeTextColor": "#9ded72"},
         "rightPanel": {"backgroundColor": "#0c0d0d", "textColor": "#f4f0e5"},
@@ -141,7 +141,7 @@ def api_reference():
     response = get_redoc_html(
         openapi_url=app.openapi_url,
         title="IntentLab API reference",
-        redoc_favicon_url="/favicon.svg",
+        redoc_favicon_url="/static/brain-icon.png",
         with_google_fonts=False,
     )
     html = response.body.decode().replace(

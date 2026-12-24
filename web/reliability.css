@@ -1,4 +1,4 @@
-@import url('/static/research.css?v=comic-1');
+@import url('/static/research.css?v=moon-1');
 .audit-controls { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: .85rem; margin: 1rem 0; }
 .audit select { width: 100%; }
 .audit section .audit-note, .audit-note { font-size: .94rem; color: var(--muted); }

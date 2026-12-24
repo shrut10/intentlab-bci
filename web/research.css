@@ -1,4 +1,4 @@
-@import url('/static/base.css?v=comic-1');
+@import url('/static/base.css?v=moon-1');
 
 /* The full measure is for the data, with a narrower column for prose. */
 .report, .command-page, .report-footer {
@@ -52,10 +52,10 @@
 }
 @media screen {
   .abstract, .report > #results, .audit > #explorer, #timeline-section {
-    --thread: var(--lilac); --seam: #50445f; --cap: #151119;
+    --thread: var(--blue); --seam: #2e566e; --cap: #0a151f;
   }
   .references, #limitations, #limits, #methods, #reuse {
-    --thread: var(--orange); --seam: #5d4f38; --cap: #19150f;
+    --thread: var(--orange); --seam: #724a2c; --cap: #1d130b;
   }
 }
 .report h2, .command-page h2 {

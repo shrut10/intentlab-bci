@@ -257,7 +257,7 @@ if (typeof document !== "undefined") {
   const $ = id => document.getElementById(id);
   const stateLabels = {idle: "Instructed rest", left: "Imagine left", right: "Imagine right", other: "Other task", unknown: "Unknown annotation"};
   const outcomeLabels = {correct: "Correct", wrong_hand: "Wrong hand", idle: "During instructed rest", other: "During another task", unknown: "Unknown annotation"};
-  const phaseColours = {idle: "#718e9f", left: "var(--green)", right: "var(--orange)", other: "var(--other-task)", unknown: "#af97c9"};
+  const phaseColours = {idle: "var(--idle)", left: "var(--blue)", right: "var(--orange)", other: "var(--other-task)", unknown: "var(--unknown)"};
   let published = null, audit = null, local = false, loadToken = 0;
   const originalLead = document.querySelector(".lead").textContent;
   const format = (value, digits = 1) => value === null ? "—" : Number(value).toLocaleString("en-GB", {maximumFractionDigits: digits, minimumFractionDigits: digits});
@@ -370,12 +370,12 @@ if (typeof document !== "undefined") {
     }
     for (const gap of slice.gaps) {
       const from = Math.max(slice.start, gap.start_s), to = Math.min(slice.end, gap.end_s);
-      const rect = svg("rect", {x: x(from), y: 76, width: x(to) - x(from), height: 93, fill: "#51383d", "fill-opacity": .5, stroke: "#f4989e", "stroke-dasharray": "4 3"});
+      const rect = svg("rect", {x: x(from), y: 76, width: x(to) - x(from), height: 93, fill: "#5c2222", "fill-opacity": .5, stroke: "var(--red)", "stroke-dasharray": "4 3"});
       rect.append(svg("title", {}, `Prediction gap, ${CommandAudit.timeLabel(gap.start_s)} to ${CommandAudit.timeLabel(gap.end_s)}`)); canvas.append(rect);
     }
     for (const command of slice.commands) {
       const cx = x(command.time_s), cy = command.direction === "left" ? 104 : 152, correct = command.outcome === "correct";
-      const marker = correct ? svg("circle", {cx, cy, r: 4.5, fill: "var(--green)", stroke: "var(--paper)", "stroke-width": 1}) : svg("path", {d: `M ${cx} ${cy - 5} L ${cx + 5} ${cy} L ${cx} ${cy + 5} L ${cx - 5} ${cy} Z`, fill: "var(--orange)", stroke: "var(--paper)", "stroke-width": 1});
+      const marker = correct ? svg("circle", {cx, cy, r: 4.5, fill: "var(--green)", stroke: "var(--paper)", "stroke-width": 1}) : svg("path", {d: `M ${cx} ${cy - 5} L ${cx + 5} ${cy} L ${cx} ${cy + 5} L ${cx - 5} ${cy} Z`, fill: "var(--red)", stroke: "var(--paper)", "stroke-width": 1});
       marker.append(svg("title", {}, `${CommandAudit.timeLabel(command.time_s)}, ${command.direction}, ${outcomeLabels[command.outcome]}`)); canvas.append(marker);
     }
     const ticks = width < 600 ? 2 : 4;
