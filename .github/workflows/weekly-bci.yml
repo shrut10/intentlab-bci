@@ -76,6 +76,7 @@ jobs:
           path: weekly
       - name: Independently verify and test the proposed entry
         run: |
+          set -o pipefail
           python scripts/weekly_review.py | tee -a "$GITHUB_STEP_SUMMARY"
           node --check web/reflections.js
           node --test tests/test_*.cjs

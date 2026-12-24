@@ -151,3 +151,45 @@ def test_outage_and_empty_week_are_distinct_and_remove_stale_files(monkeypatch, 
     weekly.main()
     report = json.loads((tmp_path / "evidence.json").read_text())
     assert not report["selected"] and report["topic"] is None and not stale.exists()
+
+
+def test_overclaim_gets_one_constrained_revision(monkeypatch):
+    monkeypatch.setattr(weekly, "get", feeds)
+    attempts = []
+
+    def inference(req, timeout):
+        schema = json.loads(req.data)["response_format"]["schema"]
+        choices = schema["properties"]["question"].get("enum")
+        attempts.append(choices)
+        question = choices[0] if choices else "Could I ensure balanced accuracy by checking the EEG windows?"
+        reply = json.dumps({"quote_index": 0, "question": question})
+        return BytesIO(json.dumps({"choices": [{"message": {"content": reply}}]}).encode())
+
+    monkeypatch.setattr(weekly.urllib.request, "urlopen", inference)
+    report, draft, _ = weekly.review(START, END, "", True)
+    assert attempts == [None, list(weekly.QUESTIONS["robustness"])]
+    assert draft["title"] == attempts[1][0]
+    assert "reviewed question" in report["model"] and QUOTE in draft["reflection"]
+
+
+def test_all_reviewed_questions_meet_the_same_checks():
+    assert set(weekly.QUESTIONS) == set(weekly.PLANS)
+    for topic, options in weekly.QUESTIONS.items():
+        paper = dict(weekly.epmc(ROW), topic=topic)
+        for q in options:
+            draft, quote = weekly.candidate(paper, [QUOTE], {"quote_index": 0, "question": q})
+            assert draft["title"] == q and quote == QUOTE
+
+
+def test_malformed_evidence_never_gets_retried(monkeypatch):
+    monkeypatch.setattr(weekly, "get", feeds)
+    attempts = []
+
+    def invalid(*args):
+        attempts.append(1)
+        return {"quote_index": 999, "question": "Invalid"}
+
+    monkeypatch.setattr(weekly, "propose", invalid)
+    report, draft, _ = weekly.review(START, END, "", True)
+    assert attempts == [1] and draft is None
+    assert "failed the checks" in report["model"]
