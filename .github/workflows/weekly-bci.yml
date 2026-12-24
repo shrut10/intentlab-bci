@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      OUT: ${{ runner.temp }}/weekly
+      OUT: weekly
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,9 +49,9 @@ jobs:
         with:
           name: weekly-review
           path: |
-            ${{ runner.temp }}/weekly/summary.md
-            ${{ runner.temp }}/weekly/evidence.json
-            ${{ runner.temp }}/weekly/candidate.json
-            ${{ runner.temp }}/weekly/experiment.json
+            weekly/summary.md
+            weekly/evidence.json
+            weekly/candidate.json
+            weekly/experiment.json
           retention-days: 90
           if-no-files-found: error
