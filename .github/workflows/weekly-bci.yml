@@ -1,0 +1,57 @@
+name: IntentLab weekly research and experiments
+
+on:
+  schedule:
+    - cron: "0 11 * * 0"
+      timezone: "Europe/London"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-bci
+  cancel-in-progress: false
+
+jobs:
+  research:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OUT: ${{ runner.temp }}/weekly
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Check research and comparison logic
+        run: |
+          python -m pip install numpy==2.5.3 scipy==1.18.1 pytest==9.1.1
+          python -m pytest --noconftest -q tests/test_weekly*.py
+          node --test tests/test_reflections.cjs
+      - name: Start the optional local research editor
+        continue-on-error: true
+        timeout-minutes: 6
+        run: bash scripts/weekly_editor.sh
+      - name: Read source records and check the draft
+        run: python scripts/weekly_bci.py --out "$OUT" --local-model
+      - name: Run the matching comparison on validation or synthetic data
+        run: python scripts/weekly_experiment.py --out "$OUT"
+      - name: Show findings
+        if: always()
+        run: |
+          if [ -f "$OUT/summary.md" ]; then cat "$OUT/summary.md" >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: weekly-review
+          path: |
+            ${{ runner.temp }}/weekly/summary.md
+            ${{ runner.temp }}/weekly/evidence.json
+            ${{ runner.temp }}/weekly/candidate.json
+            ${{ runner.temp }}/weekly/experiment.json
+          retention-days: 90
+          if-no-files-found: error
