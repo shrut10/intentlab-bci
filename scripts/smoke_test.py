@@ -39,7 +39,14 @@ def main():
     assert all(value == 0 for value in stressed["signal"][3])
     assert len(result["occlusion"]) == 9
     with urllib.request.urlopen(base + "/", timeout=25) as response:
-        assert 'id="subject-select"' in response.read().decode()
+        homepage = response.read().decode()
+        for element in ["subject-select", "trial-explorer", "reflections"]:
+            assert f'id="{element}"' in homepage
+    explorer = request("/static/trial-explorer.json")
+    assert len(explorer["trials"]) == 945 and explorer["model"] == "compact_eeg"
+    for asset in ["navigation.js", "reflections.js", "trial-explorer.js"]:
+        with urllib.request.urlopen(base + "/static/" + asset, timeout=25) as response:
+            assert "javascript" in response.headers.get_content_type() and len(response.read()) > 100
     study = request("/api/adaptation")
     assert study["experiment"] == "adaptation-v1" and not study["production_model_changed"]
     assert len(study["summary"]) == 4 and study["counts"]["test"]["evaluation_trials"] == 630

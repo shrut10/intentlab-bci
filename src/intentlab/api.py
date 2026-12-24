@@ -83,8 +83,8 @@ def branded_docs(response: HTMLResponse, content_id: str) -> HTMLResponse:
     """Keep the standard API tools inside the site's shared visual theme."""
     styles = (
         '<meta name="theme-color" content="#000000">'
-        '<link rel="stylesheet" href="/static/base.css?v=neon-20261110">'
-        '<link rel="stylesheet" href="/static/api-docs.css?v=neon-20261110">'
+        '<link rel="stylesheet" href="/static/base.css?v=field-20261224">'
+        '<link rel="stylesheet" href="/static/api-docs.css?v=field-20261224">'
     )
     navigation = (
         f'<a class="skip-link" href="#{content_id}">Skip to API documentation</a>'
@@ -122,20 +122,20 @@ def swagger_redirect():
 def api_reference():
     theme = {
         "colors": {
-            "primary": {"main": "#39ff14"},
-            "success": {"main": "#39ff14"},
-            "http": {"get": "#39ff14", "post": "#b5a3ff"},
-            "responses": {"success": {"color": "#39ff14", "backgroundColor": "#0b100b"}},
+            "primary": {"main": "#a3ed76"},
+            "success": {"main": "#a3ed76"},
+            "http": {"get": "#a3ed76", "post": "#b5a3ff"},
+            "responses": {"success": {"color": "#a3ed76", "backgroundColor": "#0b100b"}},
             "text": {"primary": "#ededed", "secondary": "#b1b1b1"},
             "border": {"dark": "#2c2c2c", "light": "#2c2c2c"},
         },
         "typography": {
-            "fontFamily": '"Comic Sans MS", "Comic Neue", cursive',
-            "headings": {"fontFamily": '"Comic Sans MS", "Comic Neue", cursive'},
+            "fontFamily": '"IBM Plex Sans", sans-serif',
+            "headings": {"fontFamily": '"IBM Plex Sans", sans-serif'},
             "code": {"color": "#ededed", "backgroundColor": "#161616"},
-            "links": {"color": "#39ff14", "visited": "#39ff14", "hover": "#b5a3ff"},
+            "links": {"color": "#a3ed76", "visited": "#a3ed76", "hover": "#b5a3ff"},
         },
-        "sidebar": {"backgroundColor": "#080808", "textColor": "#ededed", "activeTextColor": "#39ff14"},
+        "sidebar": {"backgroundColor": "#080808", "textColor": "#ededed", "activeTextColor": "#a3ed76"},
         "rightPanel": {"backgroundColor": "#0b0b0b", "textColor": "#ededed"},
     }
     response = get_redoc_html(

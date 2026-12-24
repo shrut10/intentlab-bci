@@ -26,10 +26,11 @@ jobs:
       - run: pip install -r requirements-unseen-study.txt
       - run: ruff check .
       - run: ruff format --check .
+      - run: node --check web/navigation.js
       - run: node --check web/app.js
       - run: node --check web/reliability.js
       - run: node --check web/commands.js
-      - run: node --test tests/test_commands_web.cjs
+      - run: node --test tests/test_*.cjs
       - run: python scripts/render_adaptation_report.py --check
       - run: python scripts/render_pretraining_report.py --check
       - run: python scripts/render_command_report.py --check

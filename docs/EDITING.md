@@ -8,11 +8,13 @@ Local project folder: `/Users/shruthi/Documents/ChatGPT/Career/intentlab-bci`
 
 | What you want to change | File | Search for |
 |---|---|---|
-| Main title at the very top | `web/index.html` | `EEG decoding and command evaluation` |
+| Main title at the very top | `web/index.html` | `Can EEG tell which hand` |
 | Short explanation below it | `web/index.html` | `IntentLab` in the paragraph beneath the title |
 | Browser-tab title and search description | `web/index.html` | `<title>` and `name="description"` |
 | Section headings | `web/index.html` | `Experiment`, `Evaluation`, `Interpretation` |
-| Your motivation and future ideas | `web/index.html` | `Research question` and `Further evaluation` |
+| Your motivation | `web/index.html` | `I built IntentLab` |
+| Research timeline and ideas | `web/reflections.js` | `entries` |
+| Trial map instructions and live counts | `web/trial-explorer.js` | `Who gets a response?` |
 | Chart explanations and labels | `web/index.html` | The exact sentence visible on the page |
 | Text that changes after a prediction | `web/app.js` | `renderPrediction`, `decision-explanation` |
 | Confidence warning and result explanations | `web/app.js` | `operating-caveat`, `threshold-note` |
@@ -83,9 +85,17 @@ The follow-up is published at `/research/adaptation`. Its editable prose is in `
 
 Edit `web/reliability.html` for the audit page's explanatory text, `web/reliability.js` for dynamic labels and `web/reliability.css` for its appearance. Reuse instructions are in `docs/RELIABILITY.md`, with proposed research work in `docs/ROADMAP.md`. The report `web/reliability.json` is generated from archived predictions; change the analysis code and regenerate with a reviewed explanation rather than editing numerical results by hand. CI checks it against the source artefacts.
 
-## Shared black and neon appearance
+## Field notes and experiments
 
-The demo, research pages and API documentation use pure black with neon green `#39ff14`, subdued borders and the same Comic Sans MS font stack as the portfolio, with Comic Neue served locally as the fallback
+The [timeline](https://intentlab-bci.vercel.app/#reflections) reads the entries in `web/reflections.js` in publication order, newest first. Keep the original publication date, author, source link and publication status with each entry. Explain what the authors actually observed, why it matters to this experiment, what data would still be needed and what you would measure. A research idea is separate from a result. The weekly review can skip a week when there is no useful development.
+
+Run `node --test tests/test_*.cjs` to check the structure, dates, duplicate links and the hand and foot comparison against the saved command logs. Read the original papers to check the claims. The tests cannot verify scientific interpretation.
+
+The [interactive map](https://intentlab-bci.vercel.app/#trial-explorer) uses the frozen compact model and the original 945 PhysioNet test trials. Changing its slider only replays saved scores. The trial controls above it are independent. After preparing the source epochs, `python scripts/export_trial_explorer.py` regenerates `web/trial-explorer.json`. Never select a new operating point on these published test results.
+
+## Shared typography and layout
+
+The site serves IBM Plex Sans and IBM Plex Serif locally. The serif italic wordmark is shared with the portfolio. Change the background, panel borders and accent colours in `web/base.css`.
 
 `web/base.css` supplies the shared palette and fonts, `web/styles.css` controls the demo layout, and `web/research.css` controls all report layouts, with audit details in `web/reliability.css` and API documentation in `web/api-docs.css`
 
@@ -118,6 +128,6 @@ The report at `/research/unseen` takes its wording from `experiments/unseen-v1/r
 
 Its numerical findings are generated from `artifacts/unseen-v1/evaluation.json`, with validation and test predictions retained beside it for independent checking; do not edit those numerical records to change the prose
 
-The homepage introduction and link to this study are editable in `web/index.html` under `hero-context` and `hero-actions`
+Find the links to the separate Dreyer study by searching for `/research/unseen` in `web/index.html`.
 
 The reuse guide is in `docs/COMMANDS.md`, the research review is in `docs/RESEARCH_REVIEW_2026_11.md`, and the frozen protocol and source reader amendment are in `experiments/command-replay-v1`; the protocol records decisions made before training and should be preserved when writing a later interpretation

@@ -9,18 +9,30 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/static/commands.css" />
   <script src="/static/commands.js" defer></script>
+  <script defer src="/static/navigation.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#command-report">Skip to the command audit</a>
   <header class="report-nav">
     <a class="report-brand" href="/">IntentLab</a>
-    <nav aria-label="Main navigation"><a href="/#studio">Experiment</a><a href="/research">Research</a><a href="/research/commands" aria-current="page">Command audit</a></nav>
+    <nav aria-label="Main navigation">
+      <a href="/#studio">Experiment</a>
+      <a href="/#evidence">Results</a>
+      <a href="/research">Research</a>
+      <a href="/research/unseen">New participants</a>
+      <a href="/research/commands" aria-current="page">Command audit</a>
+      <a href="/research/adaptation">Calibration</a>
+      <a href="/research/pretraining">Pretraining</a>
+      <a href="/research/reliability">Reliability</a>
+      <a href="/#reflections">Reflections</a>
+      <a href="https://jayashruthi.com">Portfolio</a>
+    </nav>
   </header>
   <main id="command-report" class="command-page">
     <header class="command-heading">
       <p class="eyebrow">Recorded EEG · Command evaluation</p>
       <h1>Audit commands over time</h1>
-      <p class="lead">Compare commands during imagined movement and instructed rest in recordings from four participants, using separate training, validation and test sessions, then inspect incorrect activations, waiting time and repeated commands under rules selected on validation data</p>
+      <p class="lead">I wanted to know what happens between cues. Replay a session and check when the decoder would move the cursor while someone was asked to rest, then see how many useful commands it loses when I add a task detector.</p>
       <p class="scope-note">Rest intervals are inferred from the experimental instructions, rather than a measurement of whether someone intended to act; this is a recorded data study and does not establish reliable live control</p>
       <div class="page-links"><a href="#inspect">Inspect the results</a><a href="#reuse">Use your own predictions</a><a href="#methods">Methods and sources</a></div>
     </header>

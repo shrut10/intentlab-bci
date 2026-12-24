@@ -8,11 +8,23 @@
   <title>Research report | IntentLab</title>
   <link rel="canonical" href="https://intentlab-bci.vercel.app/research" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/static/research.css?v=neon-20261110" />
+  <link rel="stylesheet" href="/static/research.css?v=field-20261224" />
+  <script defer src="/static/navigation.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#report">Skip to the report</a>
-  <header class="report-nav"><a class="report-brand" href="/">IntentLab</a><nav aria-label="Main navigation"><a href="/#studio">Experiment</a><a href="/#evidence">Results</a><a href="/research" aria-current="page">Research</a><a href="/research/adaptation">Calibration</a><a href="/research/pretraining">Pretraining</a><a href="/research/reliability">Reliability</a><a href="https://jayashruthi.com">Portfolio</a></nav></header>
+  <header class="report-nav"><a class="report-brand" href="/">IntentLab</a><nav aria-label="Main navigation">
+      <a href="/#studio">Experiment</a>
+      <a href="/#evidence">Results</a>
+      <a href="/research" aria-current="page">Research</a>
+      <a href="/research/unseen">New participants</a>
+      <a href="/research/commands">Command audit</a>
+      <a href="/research/adaptation">Calibration</a>
+      <a href="/research/pretraining">Pretraining</a>
+      <a href="/research/reliability">Reliability</a>
+      <a href="/#reflections">Reflections</a>
+      <a href="https://jayashruthi.com">Portfolio</a>
+    </nav></header>
   <main id="report" class="report">
     <header class="report-heading">
       <p class="report-kicker">Research report · Motor imagery EEG</p>
@@ -23,13 +35,16 @@
       <div class="report-links"><a href="#references">References ↓</a><a href="/static/references.bib" download>Download BibTeX ↓</a><a href="https://github.com/shrut10/intentlab-bci/tree/421ba475a1e7664f666ef56da5d685e748bd229d">Experimental source ↗</a></div>
     </header>
 
-    <aside class="study-update"><p><strong>Evaluation on new participants</strong><br />The <a href="/research/unseen">Dreyer2023 study</a> fits separate models using 45 people, selects between them using 15 others and evaluates the chosen model on 27 people excluded from both steps</p></aside>
-
-    <aside class="study-update"><p><strong>Participant reliability audit</strong><br />The <a href="/research/reliability">reliability audit</a> examines command coverage, errors and uncertainty across participants in the archived follow up, with an option to inspect a local prediction report</p></aside>
-
-    <aside class="study-update" aria-label="Follow up experiment"><p><strong>Calibration and alignment follow up</strong><br />The <a href="/research/adaptation">calibration and alignment study</a> compares adaptation using ten initial trials across three training seeds, with evaluation on later recording runs and the original decoder kept unchanged</p></aside>
-
-    <aside class="study-update"><p><strong>Learning from unlabelled EEG</strong><br />The <a href="/research/pretraining">pretraining study</a> tests masked channel reconstruction with fewer movement labels across three seeds, alongside data access checks and separate measurements of processing and request latency</p></aside>
+    <details class="related-studies">
+      <summary>How the follow up studies fit together</summary>
+      <ul>
+        <li><a href="/research/unseen">New participants</a> repeats the evaluation with a separate dataset and newly trained models.</li>
+        <li><a href="/research/commands">Command audit</a> asks how often a decoder would act while someone was resting.</li>
+        <li><a href="/research/adaptation">Calibration and alignment</a> tests what ten recordings from a new user can tell us.</li>
+        <li><a href="/research/reliability">Reliability</a> shows who received commands in that experiment and who was left waiting.</li>
+        <li><a href="/research/pretraining">Pretraining</a> asks whether unlabelled EEG helps when movement labels are scarce.</li>
+      </ul>
+    </details>
 
     <section class="abstract" aria-labelledby="abstract-title">
       <h2 id="abstract-title">Abstract</h2>

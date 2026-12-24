@@ -6,6 +6,10 @@ IntentLab explores how models recognise imagined hand movements in recorded EEG 
 
 [Open the experiment](https://intentlab-bci.vercel.app) · [New participant study](https://intentlab-bci.vercel.app/research/unseen) · [Audit commands](https://intentlab-bci.vercel.app/research/commands) · [Live API](https://intentlab-bci.vercel.app/docs) · [Learn the project](docs/WALKTHROUGH.md) · [Edit the website text](docs/EDITING.md)
 
+[Explore all 945 test trials](https://intentlab-bci.vercel.app/#trial-explorer) to see how a confidence threshold affects different people. At 75% confidence, 24 of 27 commands matched the cue, but 17 of the 21 test participants received no command. One participant accounted for 20 commands. This replay uses the original PhysioNet predictions and leaves the deployed model unchanged.
+
+[Reflections on developments in the field](https://intentlab-bci.vercel.app/#reflections) connects recent papers to specific experiments, the recordings they would require and how to measure the outcome.
+
 [![Tests and container](https://github.com/shrut10/intentlab-bci/actions/workflows/ci.yml/badge.svg)](https://github.com/shrut10/intentlab-bci/actions/workflows/ci.yml)
 
 For students and educators, the [20-minute teaching exercise](docs/TEACHING.md) explains confidence, abstention and personal calibration through the demo. The [worked coverage audit](examples/coverage_audit.py) reconstructs operating points from saved predictions without downloading EEG or training a model. Reuse and methodological feedback are welcome through [the contribution guide](CONTRIBUTING.md).

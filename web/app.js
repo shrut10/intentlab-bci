@@ -133,6 +133,7 @@ async function decode(moveCursor = false) {
     if (sequence === state.request) {
       showError(`Unable to decode the recording: ${error.message}`);
       state.prediction = null;
+      drawPair(null);
       drawWaveform();
       $("left-prob").textContent = "N/A";
       $("right-prob").textContent = "N/A";
@@ -167,7 +168,7 @@ function renderPrediction(prediction, moveCursor, roundTripMs) {
     : "No command";
   $("decision-explanation").textContent = prediction.accepted
     ? `${pct(prediction.confidence, 0)} confidence · ${agrees ? "matches" : "does not match"} the recorded cue`
-    : `The predicted movement is ${label}, with ${pct(prediction.confidence, 0)} confidence below the selected ${pct(prediction.threshold, 0)} threshold`;
+    : `The predicted movement is ${label}, with ${pct(prediction.confidence, 0)} confidence, below the selected ${pct(prediction.threshold, 0)} threshold`;
   $("command-state").textContent = prediction.accepted
     ? `${label} ${label === "left" ? "←" : "→"}`
     : "Abstained";
@@ -179,9 +180,26 @@ function renderPrediction(prediction, moveCursor, roundTripMs) {
     );
     $("cursor").style.left = `${state.cursor}%`;
   }
+  drawPair(prediction);
   drawWaveform();
   drawOcclusion(prediction.occlusion);
   drawSpectrum(prediction.spectrum);
+}
+
+// The overview uses the same trial and applied disturbances as the decoder.
+function drawPair(prediction) {
+  const channels = ["C3", "C4"];
+  const traces = channels.map(name =>
+    prediction?.signal[state.overview.channels.indexOf(name)] ?? []);
+  const peak = Math.max(0.001, ...traces.flat().map(Math.abs));
+  traces.forEach((values, row) => {
+    const path = values.map((v, i) =>
+      `${i ? "L" : "M"}${(220 * i / values.length).toFixed(2)} ${(44 + 76 * row - v * 25 / peak).toFixed(2)}`);
+    $("trace-" + channels[row].toLowerCase()).setAttribute("d", path.join(" "));
+  });
+  $("trace-id").textContent = prediction
+    ? selectedTrial().id + " · 3 s" + (prediction.drop_channel || Number($("noise-select").value) ? " · modified" : "")
+    : "Signal unavailable";
 }
 
 function drawWaveform() {
@@ -195,12 +213,12 @@ function drawWaveform() {
   const w = bounds.width,
     h = bounds.height,
     left = 36,
-    right = w - 8,
+    right = w - 14,
     top = 7,
     bottom = h - 25;
   ctx.fillStyle = "#000000";
   ctx.fillRect(0, 0, w, h);
-  ctx.font = '11px "Comic Sans MS", "Comic Neue", cursive';
+  ctx.font = '12px "IBM Plex Sans", sans-serif';
   ctx.lineWidth = 1;
   for (let i = 0; i <= 6; i++) {
     const x = left + ((right - left) * i) / 6;
@@ -239,8 +257,8 @@ function drawWaveform() {
     ctx.strokeStyle = dropped
       ? "#777777"
       : name === "C3" || name === "C4"
-        ? "#b5a3ff"
-        : "#39ff14";
+        ? "#c1afff"
+        : "#a3ed76";
     ctx.lineWidth = 1.1;
     ctx.beginPath();
     values.forEach((value, i) => {
@@ -287,7 +305,7 @@ function drawOcclusion(rows) {
     const [x, y] = positions[i];
     const strength = Math.abs(row.right_probability_change) / maximum;
     const radius = 8 + strength * 6;
-    svg += `<circle cx="${x}" cy="${y}" r="${radius}" fill="${row.right_probability_change >= 0 ? "#39ff14" : "#b5a3ff"}" fill-opacity="${0.3 + strength * 0.6}"/><circle cx="${x}" cy="${y}" r="3" fill="#ededed"/>${svgText(x, y + 25, row.channel, "middle")}`;
+    svg += `<circle cx="${x}" cy="${y}" r="${radius}" fill="${row.right_probability_change >= 0 ? "#a3ed76" : "#c1afff"}" fill-opacity="${0.3 + strength * 0.6}"/><circle cx="${x}" cy="${y}" r="3" fill="#ededed"/>${svgText(x, y + 25, row.channel, "middle")}`;
   });
   $("scalp").innerHTML = svg;
 }
@@ -296,7 +314,7 @@ function drawSpectrum(data) {
   const x = (hz) => 38 + ((hz - 4) / 36) * 380;
   const max = Math.max(...data.power, 1e-8);
   const y = (power) => 166 - (power / max) * 130;
-  let svg = `<rect x="${x(8)}" y="23" width="${x(13) - x(8)}" height="143" fill="#39ff14" fill-opacity=".08"/><rect x="${x(13)}" y="23" width="${x(30) - x(13)}" height="143" fill="#b5a3ff" fill-opacity=".08"/>`;
+  let svg = `<rect x="${x(8)}" y="23" width="${x(13) - x(8)}" height="143" fill="#a3ed76" fill-opacity=".08"/><rect x="${x(13)}" y="23" width="${x(30) - x(13)}" height="143" fill="#c1afff" fill-opacity=".08"/>`;
   [0, 0.5, 1].forEach((value) => {
     svg += `<path d="M38 ${y(value * max)}H418" class="svg-grid"/>${svgText(30, y(value * max) + 3, value === 1 ? "peak" : value, "end")}`;
   });
@@ -361,28 +379,35 @@ function renderEvidence() {
   $("metric-score").innerHTML =
     `${(result.participant_balanced_accuracy * 100).toFixed(1)}<span>%</span>`;
   $("metric-ci").textContent =
-    `95% bootstrap interval across participants: ${pct(result.bootstrap_95_ci[0])} to ${pct(result.bootstrap_95_ci[1])}`;
+    `Chance level 50% · 95% bootstrap interval across participants ${pct(result.bootstrap_95_ci[0])} to ${pct(result.bootstrap_95_ci[1])}`;
   $("metric-accuracy").innerHTML =
     overview.operating_point.accuracy == null
       ? "N/A"
       : `${(overview.operating_point.accuracy * 100).toFixed(1)}<span>%</span>`;
-  $("metric-coverage").textContent =
-    `${pct(overview.operating_point.coverage)} coverage · ${overview.operating_point.retained} of ${result.n} test trials · ${pct(overview.threshold, 0)} threshold`;
+  const { retained, accuracy, coverage } = overview.operating_point;
+  $("metric-coverage").textContent = retained
+    ? `${Math.round(retained * accuracy)} correct out of ${retained} commands at ${pct(overview.threshold, 0)} confidence or higher`
+    : "No commands to score";
+  $("metric-retained").textContent = pct(coverage);
+  $("metric-count").textContent = `${retained} of ${result.n} trials passed the threshold. The cursor stayed still on the other ${result.n - retained}.`;
   $("operating-caveat").textContent = overview.threshold_target_met
     ? "The confidence threshold was chosen on validation participants, with test performance and accuracy on retained trials reported as estimates from an offline experiment"
-    : "The model failed to achieve 75% accuracy on retained trials at the required validation coverage, so the 75% confidence threshold is a declared fallback whose limited coverage does not support reliable device control";
+    : "I wanted at least 75% of commands to be correct while responding to at least 20% of validation trials and accepting at least 100. No threshold met all three requirements, so I used the planned 75% confidence fallback. The high accuracy on those few test commands tells me very little about how useful the cursor would be.";
   $("models-table").innerHTML = Object.entries(report.models)
     .map(
       ([key, model]) =>
         `<tr><td>${escapeHTML(model.name)}${key === report.selected ? '<span class="selected-tag">Selected on validation</span>' : ""}</td><td>${pct(model.validation_participant_balanced_accuracy)}</td><td>${pct(model.test.participant_balanced_accuracy)}</td></tr>`,
     )
     .join("");
-  $("split-strip").innerHTML = Object.entries(overview.counts)
-    .map(
-      ([key, count]) =>
-        `<span>${key === "train" ? "Train" : key === "test" ? "Test" : "Validation"} · ${count.subjects} people · ${count.trials.toLocaleString("en-GB")} trials</span>`,
-    )
-    .join("");
+  const stages = [
+    ["train", "Train", "Learn patterns that distinguish left from right."],
+    ["validation", "Validate", "Choose the model and check its confidence rule."],
+    ["test", "Test", "Freeze those choices and score the remaining people."],
+  ];
+  $("split-strip").innerHTML = stages.map(([key, title, purpose], i) => {
+    const count = overview.counts[key];
+    return `<li><strong>0${i+1} / ${title}</strong><span>${count.subjects} people · ${count.trials.toLocaleString("en-GB")} trials</span>${purpose}</li>`;
+  }).join("");
   lineChart(
     "coverage-chart",
     result.selective_curve
@@ -496,7 +521,7 @@ async function initialise() {
     $("threshold").value = Math.round(overview.threshold * 100);
     $("threshold-value").textContent = pct(overview.threshold, 0);
     $("threshold-note").textContent =
-      "Adjust this threshold to explore when uncertain predictions are rejected";
+      "The cursor only moves if the higher of the two scores reaches this threshold.";
     [
       "subject-select",
       "trial-select",
@@ -554,4 +579,37 @@ $("reset-button").addEventListener("click", () => {
 });
 new ResizeObserver(drawWaveform).observe($("waveform"));
 document.fonts.ready.then(drawWaveform);
-initialise();
+// The waveform and trial map can change the page height after a direct link
+// has landed. Keep its heading in view unless the reader has already moved on.
+const initialSection = $(location.hash.slice(1));
+const pageReady = initialise();
+if (initialSection && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
+  const listeners = new AbortController();
+  const cancel = () => listeners.abort();
+  for (const type of ["wheel", "touchstart", "keydown", "pointerdown", "hashchange"]) {
+    window.addEventListener(type, cancel, { passive: true, signal: listeners.signal });
+  }
+  Promise.all([pageReady, document.fonts.ready]).then(() => {
+    if (listeners.signal.aborted) return;
+    cancel();
+    initialSection.scrollIntoView({ behavior: "instant" });
+  });
+}
+
+// Follow the section readers are looking at, including after a deep link.
+const sectionLinks = [...document.querySelectorAll('.site-header nav a[href^="#"]')];
+function markSection() {
+  const current = sectionLinks.filter(link =>
+    document.querySelector(link.hash).getBoundingClientRect().top <= innerHeight * 0.32
+  ).pop();
+  sectionLinks.forEach(link => {
+    if (link === current && document.querySelector(link.hash).getBoundingClientRect().bottom > 0) {
+      link.setAttribute("aria-current", "location");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  });
+}
+window.addEventListener("scroll", markSection, { passive: true });
+window.addEventListener("resize", markSection);
+markSection();

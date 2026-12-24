@@ -1,15 +1,28 @@
-@font-face { font-family: 'Comic Neue'; src: url('/static/fonts/comic-neue-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Comic Neue'; src: url('/static/fonts/comic-neue-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/static/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Serif";
+  src: url("/static/fonts/ibm-plex-serif-latin-600-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+}
 :root {
-  --paper: #000;
-  --wash: #0b0b0b;
-  --ink: #ededed;
-  --muted: #b1b1b1;
-  --green: #39ff14;
-  --orange: #b5a3ff;
-  --line: #2c2c2c;
-  --comic: 'Comic Sans MS', 'Comic Neue', cursive;
-  --mono: var(--comic);
+  --paper: #080a0b;
+  --wash: #121618;
+  --ink: #f0f2ee;
+  --muted: #b1bdc1;
+  --green: #a3ed76;
+  --orange: #c1afff;
+  --line: #343d40;
+  --sans: "IBM Plex Sans", "Helvetica Neue", sans-serif;
+  --signature: "IBM Plex Serif", Georgia, serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-variant-numeric: tabular-nums;
   color-scheme: dark;
 }
 * {
@@ -23,7 +36,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--comic);
+  font-family: var(--sans);
   font-size: 16px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
@@ -74,4 +87,53 @@ summary:focus-visible {
 }
 strong {
   font-weight: 600;
+}
+
+body :is(.brand, .report-brand, .api-docs-brand) {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font: italic 600 1.65rem/1.35 var(--signature);
+  letter-spacing: -.045em;
+  color: var(--ink);
+  text-decoration: none;
+}
+:is(.brand, .report-brand, .api-docs-brand)::before {
+  content: "";
+  background: url("/favicon.svg") center / contain no-repeat;
+  width: 1.15em;
+  height: 1.15em;
+}
+:where(p, h1, h2, h3, summary) { overflow-wrap: anywhere; }
+:where(h1, h2, h3) { text-wrap: balance; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Keep the question and the recording in view on small screens. */
+header .menu-toggle { display: none; }
+@media screen and (max-width: 1099px) {
+  header .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .75rem;
+    min-height: 44px;
+    margin-left: auto;
+    padding: 8px 14px;
+    background: var(--wash);
+    color: var(--ink);
+    font: 500 .94rem var(--sans);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  header .menu-toggle::after { content: "+"; color: var(--green); font: 1.2rem var(--mono); }
+  header .menu-toggle[aria-expanded="true"]::after { content: "−"; }
+  header .menu-toggle[aria-expanded="false"] ~ :is(#site-links, .source-link) { display: none; }
+  header nav#site-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr));
+    flex-basis: 100%;
+    gap: 6px;
+  }
+  header.site-header .menu-toggle ~ .source-link { order: 4; }
 }

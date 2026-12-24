@@ -19,14 +19,14 @@
 .report a, .report-footer a { color: var(--green); text-underline-offset: 4px; text-decoration-color: #335a46; }
 .report a:hover, .report-footer a:hover { text-decoration-color: var(--green); }
 .report section { scroll-margin-top: 30px; margin-bottom: 40px; }
-.report section p { font-family: var(--comic); font-size: 16px; line-height: 1.85; margin: 16px 0; color: var(--ink); }
+.report section p { font-family: var(--sans); font-size: 16px; line-height: 1.85; margin: 16px 0; color: var(--ink); }
 .report h2 { font-size: 1.55rem; font-weight: 400; margin-top: 32px; line-height: 1.4; }
 .report h3 { font-size: 1.13rem; font-weight: 400; margin-top: 28px; line-height: 1.5; color: var(--green); }
 .abstract { border-block: 1px solid var(--line); padding: 8px 0 18px; }
 .abstract h2 { margin-top: 20px; }
 .report-contents { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: -8px 0 36px; font-size: 13px; }
 .report-contents a { padding: 8px 0; }
-.citation { font-family: var(--comic); font-size: .8em; white-space: nowrap; text-decoration: none; }
+.citation { font-family: var(--sans); font-size: .8em; white-space: nowrap; text-decoration: none; }
 .report-table-wrap { max-width: 100%; overflow-x: auto; margin: 22px 0; }
 .report-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 .report-table caption { text-align: left; font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.7; }
@@ -45,7 +45,7 @@
 .report-footer { border-top: 1px solid var(--line); font-size: 12px; padding-block: 26px 40px; flex-wrap: wrap; }
 .report-details { border-block: 1px solid var(--line); margin-block: 24px; padding: 16px 0; }
 .report-details summary { cursor: pointer; font-size: 14px; line-height: 1.6; color: var(--green); }
-.report-code { white-space: pre-wrap; overflow-wrap: anywhere; padding: 20px; background: var(--wash); font: 13px/1.8 var(--comic); border: 1px solid var(--line); }
+.report-code { white-space: pre-wrap; overflow-wrap: anywhere; padding: 20px; background: var(--wash); font: 13px/1.8 var(--sans); border: 1px solid var(--line); }
 .study-update { border-left: 2px solid var(--line); padding: 1px 0 1px 18px; margin-bottom: 22px; }
 .study-update p { font-size: 14px; line-height: 1.8; color: var(--muted); }
 .study-update strong { color: var(--ink); font-weight: 400; }
@@ -77,4 +77,64 @@
   h2, h3 { break-after: avoid; }
   .report-table-wrap { overflow: visible; }
   tr, .references li { break-inside: avoid; }
+}
+
+.related-studies, .study-update {
+  margin: 0 0 24px;
+  border-left: 3px solid var(--green);
+  padding: 14px 20px;
+  background: var(--wash);
+}
+.related-studies summary { cursor: pointer; font-weight: 550; }
+.related-studies li { margin: .6rem 0; }
+.study-update p { margin: 0; font-size: .96rem; }
+.study-update strong { font-weight: 600; }
+@media screen {
+  .report h1, .command-page .command-heading h1 {
+    font: 550 clamp(2rem, 3.7vw, 3.35rem)/1.13 var(--sans);
+    letter-spacing: -.04em;
+    max-width: 28ch;
+  }
+  .report-kicker, .command-heading .eyebrow {
+    color: var(--green);
+    text-transform: uppercase;
+    font: .76rem/1.6 var(--mono);
+    letter-spacing: .06em;
+  }
+  .report-subtitle, .lead { font-size: 1.12rem; max-width: 68ch; }
+  .report-nav nav a { font-size: .91rem; color: var(--muted); }
+  .report-nav nav a[aria-current] { color: var(--green); }
+  .report-links, .report-contents, .report-status, .byline { font-size: .9rem; }
+  .report > section, .command-page > .audit-section {
+    padding: clamp(1.1rem, 3vw, 2.2rem);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--wash);
+    margin: 0 0 1.6rem;
+  }
+  .report > section.abstract { border-top: 2px solid var(--green); }
+  .report section > h2:first-child { margin-top: 0; }
+  .report h2 { font-weight: 600; letter-spacing: -.025em; }
+  .report h3 { font-weight: 550; }
+  .report section p { line-height: 1.75; color: #d9dfdc; max-width: 82ch; }
+  .report-contents { margin: 1rem 0 2rem; padding-block: .6rem; border-block: 1px solid var(--line); }
+  .report-table-wrap, .report-code, .audit .audit-summary, .command-page .metric { background: var(--paper); }
+  .report-table thead { background: #20282b; }
+  .report-table caption { padding: .8rem .9rem; margin-bottom: 0; }
+  .report-table { font-size: .89rem; }
+  .report-table tbody tr:hover { background: #1b2325; }
+  .report section figure { margin-inline: 0; }
+  .report-code { font-family: var(--mono); }
+  .report-nav nav { gap: 4px; }
+  .report-nav nav a { padding: 8px 10px; }
+  .references li:target { background: #243624; outline: 4px solid #243624; }
+}
+@media screen and (min-width: 1100px) {
+  .report-nav { width: 170px; max-height: calc(100dvh - 60px); overflow-y: auto; scrollbar-width: thin; }
+  .report-nav nav { border-block: 1px solid var(--line); padding-block: 14px; }
+}
+@media screen and (max-width: 1099px) {
+  .report-nav { flex-wrap: wrap; gap: 14px; }
+  .report-nav nav a { background: var(--wash); border: 1px solid var(--line); font-size: .84rem; }
+  .report-nav nav a[aria-current] { border-color: #315d47; }
 }

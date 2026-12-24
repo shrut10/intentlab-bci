@@ -8,21 +8,33 @@
   <title>Testing new participants | IntentLab</title>
   <link rel="canonical" href="https://intentlab-bci.vercel.app/research/unseen" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/static/research.css?v=neon-20261110" />
+  <link rel="stylesheet" href="/static/research.css?v=field-20261224" />
+  <script defer src="/static/navigation.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#unseen-report">Skip to the study</a>
-  <header class="report-nav"><a class="report-brand" href="/">IntentLab</a><nav aria-label="Main navigation"><a href="/#studio">Experiment</a><a href="/research">Research</a><a href="/research/unseen" aria-current="page">New participants</a><a href="/research/commands">Command audit</a><a href="https://jayashruthi.com">Portfolio</a></nav></header>
+  <header class="report-nav"><a class="report-brand" href="/">IntentLab</a><nav aria-label="Main navigation">
+      <a href="/#studio">Experiment</a>
+      <a href="/#evidence">Results</a>
+      <a href="/research">Research</a>
+      <a href="/research/unseen" aria-current="page">New participants</a>
+      <a href="/research/commands">Command audit</a>
+      <a href="/research/adaptation">Calibration</a>
+      <a href="/research/pretraining">Pretraining</a>
+      <a href="/research/reliability">Reliability</a>
+      <a href="/#reflections">Reflections</a>
+      <a href="https://jayashruthi.com">Portfolio</a>
+    </nav></header>
   <main id="unseen-report" class="report">
     <header class="report-heading">
       <p class="report-kicker">Independent recording corpus · Participant separation</p>
       <h1>Testing movement decoding in new participants</h1>
-      <p class="report-subtitle">A separate experiment fits models using 45 people, chooses between them using 15 others and evaluates the selected model on 27 people excluded from both steps</p>
+      <p class="report-subtitle">A model might recognise a familiar person’s EEG without learning much about which hand they imagined moving. I wanted to know whether the distinction would hold for someone new, so I set aside every recording from 27 people before training began.</p>
       <p class="byline">Jayashruthi Rajesh Babu · 14 November 2026 · Experiment unseen-v1</p>
       <p class="report-status">Recorded EEG analysis with a declared evaluation rule, without a live headset study or clinical validation</p>
       <div class="report-links"><a href="#finding">Finding ↓</a><a href="#separation">Participant split ↓</a><a href="#participants">Every test participant ↓</a><a href="#reproduce">Data and reproduction ↓</a></div>
     </header>
-    <aside class="study-update"><p><strong>The original deployed decoder remains unchanged</strong><br />These models are fitted and evaluated separately on Dreyer2023, a recording corpus collected separately from the original PhysioNet study; this is not a transfer test of the deployed PhysioNet model</p></aside>
+    <aside class="study-update"><p><strong>The original deployed decoder remains unchanged</strong><br />For this study I used Dreyer2023, trained on 45 people and chose the model using 15 others. This is a separate experiment, not a transfer test of the deployed PhysioNet model. The <a href="/#evidence">interactive demo</a> shows that model’s results on 21 other people.</p></aside>
     <section id="finding" class="abstract">
       <h2>What the test found</h2>
       <p>Band power was selected using validation participants and reached 66.02% mean balanced accuracy across the 27 reserved test participants, with a 95% participant bootstrap interval of 61.80% to 70.23%; the declared primary criterion was met because the lower bound exceeds the 50% chance reference</p>
