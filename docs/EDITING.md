@@ -11,7 +11,7 @@ Local project folder: `/Users/shruthi/Documents/ChatGPT/Career/intentlab-bci`
 | Main title at the very top | `web/index.html` | `Can EEG tell which hand` |
 | Short explanation below it | `web/index.html` | `I built IntentLab` |
 | Browser-tab title and search description | `web/index.html` | `<title>` and `name="description"` |
-| Section headings | `web/index.html` | `Replay a recording`, `Results on unseen participants`, `Methods and limitations` |
+| Section headings | `web/index.html` | `EEG replay`, `Results on unseen participants`, `Methods and limitations` |
 | Your motivation | `web/index.html` | `I built IntentLab` |
 | Research timeline and ideas | `web/reflections.js` | `entries` |
 | Trial map instructions and live counts | `web/trial-explorer.js` | `Who gets a response?` |
@@ -95,7 +95,7 @@ The [interactive map](https://intentlab-bci.vercel.app/#trial-explorer) uses the
 
 ## Shared typography and layout
 
-IntentLab uses Arial throughout, falling back to Helvetica or the device’s default sans serif. No web font downloads are needed. Change the background, rules and chart colours in `web/base.css`. The nine dots in `web/favicon.svg` correspond to the selected electrodes, with C3 and C4 enlarged.
+IntentLab serves Atkinson Hyperlegible Next from its own web/fonts folder, with a system font as backup. The print stylesheet uses a light background. Change the background, rules and chart colours in `web/base.css`. The nine dots in `web/favicon.svg` correspond to the selected electrodes, with C3 and C4 enlarged.
 
 `web/base.css` supplies the shared palette and fonts, `web/styles.css` controls the demo layout, and `web/research.css` controls all report layouts, with audit details in `web/reliability.css` and API documentation in `web/api-docs.css`
 
@@ -131,3 +131,7 @@ Its numerical findings are generated from `artifacts/unseen-v1/evaluation.json`,
 Find the links to the separate Dreyer study by searching for `/research/unseen` in `web/index.html`.
 
 The reuse guide is in `docs/COMMANDS.md`, the research review is in `docs/RESEARCH_REVIEW_2026_11.md`, and the frozen protocol and source reader amendment are in `experiments/command-replay-v1`; the protocol records decisions made before training and should be preserved when writing a later interpretation
+
+## Linking from the portfolio
+
+The portfolio can link to `/?trialThreshold=60#trial-explorer` to preserve the position of its confidence slider. Valid values run from 50 to 95 in steps of 2.5. Other values open at 75. This parameter affects only the display of saved predictions across 945 trials. The separate replay uses its own slider and still opens at 75%.

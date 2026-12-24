@@ -257,7 +257,7 @@ if (typeof document !== "undefined") {
   const $ = id => document.getElementById(id);
   const stateLabels = {idle: "Instructed rest", left: "Imagine left", right: "Imagine right", other: "Other task", unknown: "Unknown annotation"};
   const outcomeLabels = {correct: "Correct", wrong_hand: "Wrong hand", idle: "During instructed rest", other: "During another task", unknown: "Unknown annotation"};
-  const phaseColours = {idle: "#9bc9b9", left: "#005b70", right: "#ad401e", other: "#c8a753", unknown: "#85979d"};
+  const phaseColours = {idle: "#718e9f", left: "var(--green)", right: "var(--orange)", other: "#f6d15c", unknown: "#af97c9"};
   let published = null, audit = null, local = false, loadToken = 0;
   const originalLead = document.querySelector(".lead").textContent;
   const format = (value, digits = 1) => value === null ? "—" : Number(value).toLocaleString("en-GB", {maximumFractionDigits: digits, minimumFractionDigits: digits});
@@ -279,7 +279,7 @@ if (typeof document !== "undefined") {
     const body = $(id);
     if (!rows.length) {
       const row = document.createElement("tr"), cell = document.createElement("td");
-      cell.colSpan = columns; cell.className = "empty-row"; cell.textContent = "No commands were emitted in this interval"; row.append(cell); body.replaceChildren(row); return;
+      cell.colSpan = columns; cell.className = "empty-row"; cell.textContent = "No commands in this interval"; row.append(cell); body.replaceChildren(row); return;
     }
     body.replaceChildren(...rows.map(values => {
       const row = document.createElement("tr");
@@ -292,11 +292,11 @@ if (typeof document !== "undefined") {
     const m = audit.summary;
     const items = [
       [format(m.idle_commands_per_minute, 2), "Commands per minute of instructed rest", `${m.idle_commands} commands across ${format(m.idle_seconds / 60, 2)} annotated minutes`],
-      [`${m.cues_first_command_correct} / ${m.cues}`, "Cues whose first command was correct", "All left and right cues remain in the denominator"],
-      [`${m.missed_cues} / ${m.cues}`, "Cues without a correct command", `${m.cues_without_commands} cues received no command at all`],
-      [seconds(m.median_first_correct_latency_seconds), "Median time to the first correct command", `${m.latency_observations} contributing cues; cues without a correct command are excluded`],
-      [String(m.repeated_correct_commands), "Repeated correct commands", "Additional correct commands during an already answered cue"],
-      [String(m.unknown_commands), "Commands during unknown annotation", `${m.other_commands} further commands occurred during another task`],
+      [`${m.cues_first_command_correct} / ${m.cues}`, "Cues whose first command was correct", "Includes the cues that got no response"],
+      [`${m.missed_cues} / ${m.cues}`, "Cues without a correct command", `${m.cues_without_commands} of these had no response at all`],
+      [seconds(m.median_first_correct_latency_seconds), "Median time to the first correct command", `Based on the ${m.latency_observations} cues with a correct command`],
+      [String(m.repeated_correct_commands), "Repeated correct commands", "Extra correct commands for the same cue"],
+      [String(m.unknown_commands), "Commands with no known task", `Another ${m.other_commands} during other tasks`],
     ];
     $("command-metrics").replaceChildren(...items.map(([value, label, note]) => {
       const block = document.createElement("div"); block.className = "metric";
@@ -305,7 +305,7 @@ if (typeof document !== "undefined") {
       const description = document.createElement("span"); description.className = "metric-note"; description.textContent = note;
       block.append(number, name, description); return block;
     }));
-    text("exposure-note", `${m.command_count} commands in total, including ${m.wrong_hand_commands} wrong hand commands; the annotations cover ${format(m.annotated_seconds / 60, 2)} minutes; prediction spans cover ${format(m.observed_span_seconds / 60, 2)} minutes, with ${seconds(m.gap_seconds)} in flagged gaps and ${seconds(m.unobserved_edge_seconds)} outside those spans; flagged gaps overlap ${seconds(m.idle_gap_seconds)} of instructed rest; these exposure measures describe the supplied records and do not establish uninterrupted sensing`);
+    text("exposure-note", `Of ${m.command_count} commands, ${m.wrong_hand_commands} pointed to the wrong hand. The annotations cover ${format(m.annotated_seconds / 60, 2)} minutes, with ${format(m.observed_span_seconds / 60, 2)} minutes between the first and last predictions across sessions and ${seconds(m.unobserved_edge_seconds)} outside those spans. I count all the annotated rest time, so gaps in the predictions can make the decoder look quieter than it is. Here ${seconds(m.idle_gap_seconds)} of the ${seconds(m.gap_seconds)} in gaps overlapped with rest.`);
     table("command-participants", audit.participants.map(row => [row.participant, row.command_count, format(row.idle_commands_per_minute, 2), `${row.cues_first_command_correct} / ${row.cues}`, `${row.missed_cues} / ${row.cues}`, seconds(row.median_first_correct_latency_seconds), row.latency_observations]), 7);
   }
 
@@ -317,7 +317,11 @@ if (typeof document !== "undefined") {
       term.textContent = label; description.textContent = value; item.append(term, description); return item;
     }));
     $("policy-status").classList.toggle("met", !local && condition.validation_target_met);
-    text("policy-status", local ? "This report supplies its own fixed operating rule; the viewer has not selected it, checked the training split or verified whether a validation target was met" : condition.validation_target_met ? "The validation target was met: at most one command per minute of instructed rest and a correct first command for at least half the movement cues; the selected rule is kept fixed for the test session; meeting this study target does not establish reliable live control" : "The validation target was not met: no candidate reached both at most one command per minute of instructed rest and a correct first command for at least half the movement cues, so the study uses its declared fallback rule; test results are displayed with that rule unchanged and do not overturn the validation failure");
+    text("policy-status", local
+      ? "These settings come from your file, so I can’t tell whether you tested them on a separate validation group or met your target."
+      : condition.validation_target_met
+        ? "The rule met both validation targets, so I kept it fixed for the test session. A live cursor would still need testing with a person using it."
+        : "I wanted at most one command per minute of instructed rest and a correct first command on at least half the hand cues. No setting managed both on validation, so I used the original fallback for the test session.");
   }
 
   function updateAudit() {
@@ -354,24 +358,24 @@ if (typeof document !== "undefined") {
     const session = audit.sessions.find(row => CommandAudit.sessionKey(row) === sessionKey);
     const title = `Participant ${session.participant}, session ${session.session}, ${CommandAudit.timeLabel(slice.start)} to ${CommandAudit.timeLabel(slice.end)}`;
     const canvas = $("command-timeline");
-    canvas.replaceChildren(svg("title", {id: "timeline-svg-title"}, title), svg("desc", {id: "timeline-svg-description"}, `${slice.commands.length} emitted commands and ${slice.gaps.length} prediction gaps overlap this interval; command details are in the following table`));
+    canvas.replaceChildren(svg("title", {id: "timeline-svg-title"}, title), svg("desc", {id: "timeline-svg-description"}, `${slice.commands.length} commands and ${slice.gaps.length} prediction gaps in this interval, with details in the table below`));
     const width = Math.max(280, Math.min(1000, Math.round(canvas.clientWidth) || 1000));
     canvas.setAttribute("viewBox", `0 0 ${width} 220`);
     const x = time => 65 + (width - 85) * (time - slice.start) / (slice.end - slice.start);
     canvas.append(svg("text", {x: 8, y: 46, fill: "var(--ink)", "font-size": 13}, "Task"), svg("text", {x: 8, y: 108, fill: "var(--ink)", "font-size": 13}, "Left"), svg("text", {x: 8, y: 156, fill: "var(--ink)", "font-size": 13}, "Right"));
     for (const y of [104, 152]) canvas.append(svg("line", {x1: 65, x2: width - 20, y1: y, y2: y, stroke: "var(--line)", "stroke-width": 1}));
     for (const event of slice.events) {
-      const rect = svg("rect", {x: x(Math.max(slice.start, event.start_s)), y: 25, width: Math.max(0, x(Math.min(slice.end, event.end_s)) - x(Math.max(slice.start, event.start_s))), height: 34, fill: phaseColours[event.state], stroke: "#ffffff", "stroke-width": .7});
+      const rect = svg("rect", {x: x(Math.max(slice.start, event.start_s)), y: 25, width: Math.max(0, x(Math.min(slice.end, event.end_s)) - x(Math.max(slice.start, event.start_s))), height: 34, fill: phaseColours[event.state], stroke: "var(--paper)", "stroke-width": .7});
       rect.append(svg("title", {}, `${stateLabels[event.state]}, ${CommandAudit.timeLabel(event.start_s)} to ${CommandAudit.timeLabel(event.end_s)}`)); canvas.append(rect);
     }
     for (const gap of slice.gaps) {
       const from = Math.max(slice.start, gap.start_s), to = Math.min(slice.end, gap.end_s);
-      const rect = svg("rect", {x: x(from), y: 76, width: x(to) - x(from), height: 93, fill: "#f6e6e3", "fill-opacity": .5, stroke: "#924531", "stroke-dasharray": "4 3"});
+      const rect = svg("rect", {x: x(from), y: 76, width: x(to) - x(from), height: 93, fill: "#51383d", "fill-opacity": .5, stroke: "#f4989e", "stroke-dasharray": "4 3"});
       rect.append(svg("title", {}, `Prediction gap, ${CommandAudit.timeLabel(gap.start_s)} to ${CommandAudit.timeLabel(gap.end_s)}`)); canvas.append(rect);
     }
     for (const command of slice.commands) {
       const cx = x(command.time_s), cy = command.direction === "left" ? 104 : 152, correct = command.outcome === "correct";
-      const marker = correct ? svg("circle", {cx, cy, r: 4.5, fill: "var(--green)", stroke: "#ffffff", "stroke-width": 1}) : svg("path", {d: `M ${cx} ${cy - 5} L ${cx + 5} ${cy} L ${cx} ${cy + 5} L ${cx - 5} ${cy} Z`, fill: "var(--orange)", stroke: "#ffffff", "stroke-width": 1});
+      const marker = correct ? svg("circle", {cx, cy, r: 4.5, fill: "var(--green)", stroke: "var(--paper)", "stroke-width": 1}) : svg("path", {d: `M ${cx} ${cy - 5} L ${cx + 5} ${cy} L ${cx} ${cy + 5} L ${cx - 5} ${cy} Z`, fill: "var(--orange)", stroke: "var(--paper)", "stroke-width": 1});
       marker.append(svg("title", {}, `${CommandAudit.timeLabel(command.time_s)}, ${command.direction}, ${outcomeLabels[command.outcome]}`)); canvas.append(marker);
     }
     const ticks = width < 600 ? 2 : 4;
@@ -380,12 +384,12 @@ if (typeof document !== "undefined") {
       canvas.append(svg("line", {x1: x(tick), x2: x(tick), y1: 177, y2: 183, stroke: "#777"}), svg("text", {x: x(tick), y: 205, "text-anchor": index === 0 ? "start" : index === ticks ? "end" : "middle", "font-size": 13, fill: "var(--muted)"}, CommandAudit.timeLabel(tick)));
     }
     text("timeline-caption", `${title} · Time is measured from the start of the recording`);
-    text("session-note", `This session contains ${session.command_count} commands, ${session.idle_commands} during instructed rest and ${session.missed_cues} cues without a correct command; annotated duration ${seconds(session.annotated_seconds)}; flagged prediction gaps ${seconds(session.gap_seconds)}; time outside the first and last prediction ${seconds(session.unobserved_edge_seconds)}`);
+    text("session-note", `Across the whole session, ${session.idle_commands} of ${session.command_count} commands occurred during rest and ${session.missed_cues} cues got no correct response. Of the ${seconds(session.annotated_seconds)} of annotations, ${seconds(session.gap_seconds)} fell in gaps and ${seconds(session.unobserved_edge_seconds)} outside the first and last predictions.`);
     text("command-table-caption", `${slice.commands.length} commands from ${CommandAudit.timeLabel(slice.start)} up to ${CommandAudit.timeLabel(slice.end)}`);
     table("command-events", slice.commands.slice(0, 500).map(row => [CommandAudit.timeLabel(row.time_s), row.direction === "left" ? "Left" : "Right", stateLabels[row.state], outcomeLabels[row.outcome], `${format(row.confidence * 100, 1)}%`]), 5);
-    text("table-limit-note", slice.commands.length > 500 ? "The table shows the first 500 commands in this interval; shorten the visible duration or download the audit for the complete list" : "The interval includes its start and excludes its end; selecting a later interval does not count a boundary command twice");
+    text("table-limit-note", slice.commands.length > 500 ? "The table fits 500 commands at a time, with the complete list in the downloadable audit." : "If a command lands exactly on the boundary between two intervals, I count it in the one that starts there.");
     table("annotation-intervals", slice.events.slice(0, 500).map(row => [CommandAudit.timeLabel(row.start_s), CommandAudit.timeLabel(row.end_s), stateLabels[row.state], row.event_id]), 4);
-    text("annotation-limit-note", slice.events.length > 500 ? "Showing the first 500 overlapping annotations; shorten the visible duration or download the audit for the complete list" : "The event boundaries describe the original annotation intervals, including any portion outside the visible window");
+    text("annotation-limit-note", slice.events.length > 500 ? "The table fits 500 annotations at a time, with the complete list in the downloadable audit." : "The times show the full length of each annotation, even when part of it falls outside the window.");
   }
 
   function showPublished() {
@@ -396,7 +400,7 @@ if (typeof document !== "undefined") {
     setOptions("command-condition", published.conditions.map(row => [row.condition, row.label]));
     setOptions("command-split", [["test", "Test"], ["validation", "Validation"]]);
     $("command-split").value = "test";
-    text("report-provenance", "Published Zhou2016 study using separate sessions from the same four participants; the original PhysioNet decoder remains unchanged; this comparison uses its own model and saved predictions");
+    text("report-provenance", "I fitted a separate model for each of the four people in Zhou2016, then replayed later sessions from those same people. The PhysioNet decoder on the home page is unchanged.");
     $("restore-study").disabled = true; clearError(); updateAudit();
   }
 
@@ -415,7 +419,7 @@ if (typeof document !== "undefined") {
       else showPublished();
     } catch (problem) {
       if (token !== loadToken) return;
-      error(`${problem.message}; you can retry or open a local command audit below`);
+      error(`${problem.message}. You can try again or open a local command audit below.`);
       $("reload-study").hidden = false;
       if (!local) text("command-status", "The published study is unavailable");
     }
@@ -442,12 +446,12 @@ if (typeof document !== "undefined") {
       if (file.size > CommandAudit.MAX_BYTES) throw new Error("Choose an audit JSON smaller than 5 MB");
       const next = CommandAudit.parseLocalReport(await file.text());
       audit = next; local = true;
-      document.querySelector(".lead").textContent = "Inspect commands, annotated intervals and waiting times from a locally generated audit; this viewer checks the report structure, while the correctness of its predictions, labels and evaluation design remains the responsibility of its author";
+      document.querySelector(".lead").textContent = "The timeline pairs the commands in your file with the task labels you supplied. The viewer checks the file structure but can’t verify the labels or how you trained the model.";
       setOptions("command-condition", [["local", "Local report"]]); $("command-condition").disabled = true;
       setOptions("command-split", [["local", "Supplied in the local report"]]); $("command-split").disabled = true;
-      text("report-provenance", `Local file: ${file.name}; its source, model and evaluation split have not been independently verified; the file stays in this browser and does not replace the published study`);
+      text("report-provenance", `${file.name} stays in this browser and leaves the published results unchanged.`);
       $("restore-study").disabled = !published; clearError(); updateAudit();
-    } catch (problem) { error(`${problem.message}; the previous report has been kept`); }
+    } catch (problem) { error(`${problem.message}. Your previous report is still open.`); }
   });
   $("download-audit").addEventListener("click", () => {
     if (!audit) return;

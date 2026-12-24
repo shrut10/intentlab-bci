@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const {test} = require("node:test");
-const {participants, evaluate} = require("../web/trial-explorer.js");
+const {participants, evaluate, initialThreshold} = require("../web/trial-explorer.js");
 const report = require("../artifacts/evaluation.json");
 const snapshot = require("../web/trial-explorer.json");
 const people = participants(snapshot);
@@ -50,4 +50,14 @@ test("duplicate trial IDs and impossible probabilities cannot enter the plot", (
   assert.throws(() => participants(changed), /Incomplete/);
   changed.trials[0].right_probability = 1.01;
   assert.throws(() => participants(changed), /Invalid/);
+});
+
+test("links from the portfolio can set only valid trial explorer steps", () => {
+  for (let value = 50; value <= 95; value += 2.5) {
+    assert.equal(initialThreshold("?trialThreshold=" + value), value);
+  }
+  for (const search of ["", "?trialThreshold=45", "?trialThreshold=96", "?trialThreshold=51",
+                        "?trialThreshold=65abc", "?trialThreshold=50&trialThreshold=60", "?threshold=50"]) {
+    assert.equal(initialThreshold(search), 75);
+  }
 });

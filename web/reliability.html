@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#fdfdfb" />
-  <meta name="description" content="Audit EEG decoder reliability by participant, with command coverage, errors, uncertainty and a reusable local prediction audit" />
+  <meta name="theme-color" content="#0e1519" />
+  <meta name="description" content="How many people get a command from an EEG decoder? IntentLab’s audit breaks down accuracy, errors and coverage for each participant." />
   <title>Reliability audit | IntentLab</title>
   <link rel="canonical" href="https://intentlab-bci.vercel.app/research/reliability" />
   <meta property="og:title" content="IntentLab participant reliability audit" />
-  <meta property="og:description" content="See who receives commands, who receives none, and how uncertain the results are; reuse the audit with your own saved predictions" />
+  <meta property="og:description" content="At one confidence threshold the baseline got all nine commands right, but 18 of the 21 test participants never got a command." />
   <meta property="og:url" content="https://intentlab-bci.vercel.app/research/reliability" />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://intentlab-bci.vercel.app/static/reliability-preview.png?v=paper-1" />
+  <meta property="og:image" content="https://intentlab-bci.vercel.app/static/reliability-preview.png?v=ink-2" />
   <meta property="og:image:alt" content="IntentLab baseline audit showing 9 of 630 trials accepted, zero accepted errors and 18 of 21 participants receiving no commands" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/static/reliability.css?v=paper-1" />
-  <script src="/static/reliability.js" defer></script>
-  <script defer src="/static/navigation.js"></script>
+  <link rel="stylesheet" href="/static/reliability.css?v=ink-2" />
+  <script src="/static/reliability.js?v=ink-2" defer></script>
+  <script defer src="/static/navigation.js?v=ink-2"></script>
 </head>
 <body>
   <a class="skip-link" href="#report">Skip to the audit</a>
@@ -35,15 +35,16 @@
     </nav></header>
   <main id="report" class="report audit">
     <header class="report-heading">
-      <h1>Participant reliability and command coverage</h1>
-      <p class="report-subtitle">Compare accepted errors, coverage and differences between participants, then use the same audit with your own saved predictions</p>
-      <div class="report-links"><a href="https://github.com/shrut10/intentlab-bci/blob/main/docs/RELIABILITY.md">Method and local CSV guide</a><a href="/static/reliability.json" download>Download the published audit</a><a href="https://github.com/shrut10/intentlab-bci/issues/new?template=research.yml">Give methodological feedback</a></div>
+      <h1>Who gets a command?</h1>
+      <p class="report-subtitle">In the calibration study, the baseline with training seed 2027 got every command right at 75% confidence. When I checked which trials those were, I found it had answered just 9 of 630 test cues, all from three people.</p>
+      <div class="report-links"><a href="https://github.com/shrut10/intentlab-bci/blob/main/docs/RELIABILITY.md">Method and local CSV guide</a><a href="/static/reliability.json" download>Download the published audit</a><a href="https://github.com/shrut10/intentlab-bci/issues/new?template=research.yml">Discuss the method</a></div>
     </header>
-    <aside class="study-update"><p id="provenance">This is a descriptive reanalysis of the archived calibration and alignment experiment, with the trained models kept fixed; the same 21 test participants appear in each seed; seeds do not add independent participants, and no condition met the original validation reliability target</p></aside>
+    <aside class="study-update"><p id="provenance">I’ve kept the models fixed while varying the threshold. Each seed is another training run on the same people, so the test group still has 21 participants. None of the conditions met the original validation target.</p></aside>
     <p id="loading" role="status">Loading the archived predictions audit…</p>
-    <noscript><p>The interactive audit needs JavaScript; the method guide and downloadable JSON above remain available</p></noscript>
+    <noscript><p>The charts need JavaScript, but the method guide and downloadable audit are available above.</p></noscript>
     <section id="explorer" hidden aria-labelledby="explorer-title">
-      <h2 id="explorer-title">Inspect an operating point</h2>
+      <h2 id="explorer-title">How confidence changes coverage</h2>
+      <p>Lowering the threshold to 60% on that same run brought the number of people who got a command up to 14, but also let 22 mistakes through. You can vary the cutoff below while keeping the training run fixed, or change the seed to see how much those counts depend on the run.</p>
       <div class="audit-controls">
         <label>Condition<select id="condition"></select></label>
         <label>Training seed<select id="seed"></select></label>
@@ -52,26 +53,26 @@
       </div>
       <p id="selection-note" class="audit-note" aria-live="polite"></p>
       <div id="summary" class="audit-summary" aria-live="polite"></div>
-      <div class="audit-plot"><svg id="curve" viewBox="0 0 650 340" role="img" aria-labelledby="curve-title curve-description"><title id="curve-title">Error and coverage across confidence thresholds</title><desc id="curve-description">Each point represents one fixed threshold; full values are provided in the operating points table below</desc></svg></div>
-      <p class="audit-note">Coverage is the fraction of trials accepted; selective risk is the fraction of accepted predictions that are wrong; the curve is descriptive, and inspecting test results does not validate a newly chosen threshold</p>
+      <div class="audit-plot"><svg id="curve" viewBox="0 0 650 340" role="img" aria-labelledby="curve-title curve-description"><title id="curve-title">Error and coverage across confidence thresholds</title><desc id="curve-description">Each point represents a fixed threshold listed in the table below.</desc></svg></div>
+      <p class="audit-note">The dot for each threshold shows how often the decoder answered (coverage) along the horizontal axis and how often those answers were wrong (selective risk) on the vertical axis. If I picked a new threshold from the test plot, I’d need fresh recordings to evaluate that choice.</p>
       <p id="uncertainty" class="audit-note"></p>
-      <p class="audit-note">Intervals resample whole participants with the model and threshold fixed; accepted accuracy intervals condition on resamples containing accepted trials; undefined resamples are counted below; a 100 to 100% interval when every observed accepted trial was correct cannot account for unseen errors and is not evidence of perfect reliability</p>
-      <details class="report-details"><summary>All operating points and bootstrap counts</summary><div class="report-table-wrap" tabindex="0" role="region" aria-label="Operating points"><table class="report-table"><thead><tr><th scope="col">Threshold</th><th scope="col">Accepted / total</th><th scope="col">Errors</th><th scope="col">Coverage</th><th scope="col">Accepted accuracy</th><th scope="col">People with commands</th><th scope="col">Valid accuracy resamples</th></tr></thead><tbody id="operating-rows"></tbody></table></div></details>
-      <h2>Participant level results</h2>
-      <p class="audit-note">Every participant is included, including people with no accepted commands; balanced accuracy uses all their trials and is undefined if a participant has only one class; accepted accuracy is undefined when no trials are accepted</p>
+      <p class="audit-note">The baseline’s 100% to 100% accuracy interval makes more sense once you know how the bootstrap works. I resampled whole participants, keeping the model and threshold fixed. With every accepted prediction correct, there’s no error in the sample for the bootstrap to draw. A resample with no commands has no defined accuracy, so I left it out of the accuracy interval and counted the valid resamples below.</p>
+      <details class="report-details"><summary>All thresholds and bootstrap counts</summary><div class="report-table-wrap" tabindex="0" role="region" aria-label="Operating points"><table class="report-table"><thead><tr><th scope="col">Threshold</th><th scope="col">Accepted / total</th><th scope="col">Errors</th><th scope="col">Coverage</th><th scope="col">Accepted accuracy</th><th scope="col">People with commands</th><th scope="col">Valid accuracy resamples</th></tr></thead><tbody id="operating-rows"></tbody></table></div></details>
+      <h2>Results by participant</h2>
+      <p class="audit-note">I kept a row for everyone, including people who got no commands. Their accepted accuracy is undefined, but I can still calculate balanced accuracy across all their trials if they have cues for both hands.</p>
       <div class="report-table-wrap" tabindex="0" role="region" aria-label="Participant results"><table class="report-table"><thead><tr><th scope="col">Participant</th><th scope="col">Accepted / total</th><th scope="col">Errors</th><th scope="col">Coverage</th><th scope="col">Accepted accuracy</th><th scope="col">All trial balanced accuracy</th></tr></thead><tbody id="participant-rows"></tbody></table></div>
     </section>
     <section aria-labelledby="reuse-title">
-      <h2 id="reuse-title">Audit your own predictions</h2>
-      <p>Run the local CSV tool described in the <a href="https://github.com/shrut10/intentlab-bci/blob/main/docs/RELIABILITY.md">reuse guide</a>, then open its JSON report here; file contents are read in your browser and are not uploaded; the report must use the same documented schema</p>
+      <h2 id="reuse-title">Your own predictions</h2>
+      <p>I wrote a <a href="https://github.com/shrut10/intentlab-bci/blob/main/docs/RELIABILITY.md">CSV tool</a> so I could repeat the analysis on another model’s predictions. The file picker reads the JSON report it produces in your browser without uploading it.</p>
       <label class="audit-file">Open a local audit JSON <input id="local-report" type="file" accept=".json,application/json" /></label>
       <p id="file-status" role="status" class="audit-note"></p>
       <button id="reset-report" type="button">Restore the published study</button>
     </section>
     <section>
-      <h2>Evidence required for independent evaluation</h2>
-      <p>This audit does not improve the decoder or establish live control; the next research priorities are a protocol evaluated on an independent dataset, preprocessing that only uses samples already received, and explicit assessment of unintended commands during rest; the <a href="https://github.com/shrut10/intentlab-bci/blob/main/docs/ROADMAP.md">research roadmap</a> defines what each improvement would need to demonstrate</p>
-      <p>Feedback is particularly useful on the treatment of participants who receive no commands, the limits of the bootstrap intervals and the design of an independent evaluation; a small reproduction or a concrete counterexample would help improve the project more than a general endorsement</p>
+      <h2>The part I’d test next</h2>
+      <p>Counting accepted trials still leaves out an awkward case. If someone gets one correct command in half an hour, does that count as a usable session? I’d like to know how long they wait between useful responses and how often the decoder moves while they’re resting.</p>
+      <p>The <a href="/research/commands">command audit</a> looks at that second question on a separate set of recordings. The <a href="https://github.com/shrut10/intentlab-bci/blob/main/docs/ROADMAP.md">research plan</a> covers what I’d need to test with a live stream. I’m particularly interested in examples where a different way of counting people with no commands changes which model looks better.</p>
     </section>
   </main>
   <footer class="report-footer"><span>IntentLab · Jayashruthi Rajesh Babu</span><a href="/research/adaptation">Original adaptation study</a><a href="https://github.com/shrut10/intentlab-bci">Code and licences</a></footer>

@@ -1,4 +1,4 @@
-@import url('/static/research.css?v=paper-1');
+@import url('/static/research.css?v=ink-2');
 .audit-controls { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 1rem; margin: 1.6rem 0; }
 .audit select { width: 100%; }
 .audit section .audit-note, .audit-note { font-size: .94rem; color: var(--muted); }

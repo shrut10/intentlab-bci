@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#fdfdfb" />
+    <meta name="theme-color" content="#0e1519" />
     <meta
       name="description"
       content="IntentLab by Jayashruthi Rajesh Babu (Shruthi): a recorded EEG brain computer interface experiment with motor imagery predictions, confidence controls and evaluation"
@@ -17,12 +17,12 @@
     <meta property="og:title" content="IntentLab | EEG &amp; BCI by Jayashruthi Rajesh Babu" />
     <meta property="og:description" content="IntentLab by Jayashruthi Rajesh Babu (Shruthi): a recorded EEG brain computer interface experiment with motor imagery predictions, confidence controls and evaluation" />
     <meta property="og:url" content="https://intentlab-bci.vercel.app/" />
-    <meta property="og:image" content="https://jayashruthi.com/projects/intentlab.png?v=paper-1" />
+    <meta property="og:image" content="https://jayashruthi.com/projects/intentlab.png?v=ink-2" />
     <meta property="og:image:alt" content="IntentLab recorded EEG decoding and confidence controls, by Jayashruthi Rajesh Babu" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="IntentLab | EEG &amp; BCI by Jayashruthi Rajesh Babu" />
     <meta name="twitter:description" content="IntentLab by Jayashruthi Rajesh Babu (Shruthi): a recorded EEG brain computer interface experiment with motor imagery predictions, confidence controls and evaluation" />
-    <meta name="twitter:image" content="https://jayashruthi.com/projects/intentlab.png?v=paper-1" />
+    <meta name="twitter:image" content="https://jayashruthi.com/projects/intentlab.png?v=ink-2" />
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -79,13 +79,13 @@
 }
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/static/styles.css?v=paper-1" />
-    <link rel="stylesheet" href="/static/trial-explorer.css" />
-    <link rel="stylesheet" href="/static/reflections.css" />
-    <script src="/static/trial-explorer.js" defer></script>
-    <script src="/static/reflections.js" defer></script>
-    <script src="/static/app.js?v=paper-1" defer></script>
-      <script defer src="/static/navigation.js"></script>
+    <link rel="stylesheet" href="/static/styles.css?v=ink-2" />
+    <link rel="stylesheet" href="/static/trial-explorer.css?v=ink-2" />
+    <link rel="stylesheet" href="/static/reflections.css?v=ink-2" />
+    <script src="/static/trial-explorer.js?v=ink-2" defer></script>
+    <script src="/static/reflections.js?v=ink-2" defer></script>
+    <script src="/static/app.js?v=ink-2" defer></script>
+      <script defer src="/static/navigation.js?v=ink-2"></script>
   </head>
   <body>
     <a class="skip-link" href="#studio">Skip to the experiment</a>
@@ -108,8 +108,8 @@
       <section class="introduction page-width">
         <div class="introduction-copy">
           <h1>Can EEG tell which hand you imagined moving?</h1>
-          <p class="hero-description">I built IntentLab to see whether a computer could tell if someone was imagining closing their left or right fist. What interested me just as much was when it should wait before moving the cursor.</p>
-          <p class="study-credit">By <a href="https://jayashruthi.com">Jayashruthi Rajesh Babu</a> · <a href="/research">Read the study</a></p>
+          <p class="hero-description">I built IntentLab around EEG recordings of people asked to imagine closing their left or right fist. The bit I kept coming back to was how sure the model should be before I let it move a cursor.</p>
+          <p class="study-credit">By <a href="https://jayashruthi.com">Jayashruthi Rajesh Babu</a> · <a href="/research">Study methods and results</a></p>
         </div>
         <div class="recording-key">
           <figure class="recording-diagram">
@@ -146,7 +146,7 @@
               <span id="trace-id">Loading recording…</span>
             </div>
             </div>
-            <figcaption>All nine electrodes feed the decoder. C3 and C4 sit over opposite sides of the motor cortex.</figcaption>
+            <figcaption>I feed all nine channels into the decoder and plot C3 and C4 together because they sit over opposite sides of the motor cortex.</figcaption>
           </figure>
         </div>
       </section>
@@ -170,9 +170,9 @@
       <section id="studio" class="studio-section">
         <div class="page-width">
           <div class="section-heading">
-            <h2>Replay a recording</h2>
+            <h2>EEG replay</h2>
             <p>
-              Choose a trial from <a href="https://physionet.org/content/eegmmidb/1.0.0/">PhysioNet</a> and compare the prediction with the cue. Lower the threshold and run the decoder to see when the cursor moves.
+              I picked six recordings per person from <a href="https://physionet.org/content/eegmmidb/1.0.0/">PhysioNet</a> so you can compare models on the same few seconds of EEG. I keep the cue out of the model and use it afterwards to check whether its prediction matched the hand on the screen.
             </p>
           </div>
           <div class="control-strip">
@@ -231,13 +231,13 @@
                 <span id="cue-label">Cued imagery: N/A</span
                 ><span id="recording-id">N/A</span
                 ><a id="csv-link" href="#" aria-disabled="true"
-                  >Download signal (CSV)</a
+                  >Filtered signal without edits (CSV)</a
                 >
               </div>
               <div class="perturbation-controls">
                 <div>
-                  <h4>Change the conditions</h4>
-                  <p>Try disconnecting C3, then reconnect it and compare the scores for the same trial.</p>
+                  <h4>Noise and missing channels</h4>
+                  <p>I messed around with removing one channel at a time. On participant 010’s first trial, muting C3 with no added noise flips the compact CNN’s prediction from left to right.</p>
                 </div>
                 <label
                   >Added noise<select id="noise-select" disabled>
@@ -246,13 +246,13 @@
                     <option value="1">1.0 × signal RMS</option>
                   </select></label
                 ><label
-                  >Disconnect electrode<select id="drop-select" disabled>
-                    <option value="">All connected</option>
+                  >Mute channel<select id="drop-select" disabled>
+                    <option value="">None</option>
                   </select></label
                 >
               </div>
               <p class="small-note">
-                This changes the signal after filtering. A loose electrode on a real headset could affect the recording in other ways.
+                I added noise or set a channel to zero after filtering the recording, so this only approximates what might happen with a loose electrode.
               </p>
             </div>
 
@@ -269,7 +269,7 @@
                 </div>
                 <div class="probability-track"><div id="left-fill"></div></div>
                 <p id="decision-explanation" aria-live="polite">
-                  Choose a trial and run the decoder
+                  Waiting for the first prediction
                 </p>
               </div>
               <label class="threshold-label" for="threshold"
@@ -285,7 +285,7 @@
                 disabled
               />
               <p class="small-note" id="threshold-note">
-                Predictions below this confidence level produce no command
+                The slider changes how much confidence a prediction needs to move the cursor.
               </p>
               <div class="cursor-demo">
                 <div class="cursor-head">
@@ -308,13 +308,13 @@
                   ><button class="text-button" id="reset-button">Reset</button>
                 </div>
                 <p id="replay-status" class="small-note" aria-live="polite">
-                  The cursor uses recorded EEG. No headset is connected.
+                  On participant 010’s sixth trial the compact CNN scores the right hand at 74.9% on the original EEG. That’s why the cursor stays put at 75% but moves at 74%.
                 </p>
                 <details class="timings">
                   <summary>How long did the prediction take?</summary>
                   <p class="small-note"><span id="latency">Server processing N/A</span><br />
                     <span id="request-latency">Browser round trip N/A</span></p>
-                  <p class="small-note">Server time includes prediction and channel analysis. The round trip includes the request and reading the response. Both exclude the three seconds of EEG recorded from 1 to 4 seconds after the cue and the offline filtering.</p>
+                  <p class="small-note">I timed the prediction and channel analysis on the server, then measured the whole request from the browser. Both clocks start after recording and filtering the three seconds of EEG from 1 to 4 seconds after the cue.</p>
                 </details>
               </div>
             </div>
@@ -324,7 +324,7 @@
             <div class="card sensitivity-panel">
               <div class="card-heading">
                 <div>
-                  <h3>Effect of removing an electrode</h3>
+                  <h3>Which channels affect this prediction?</h3>
                 </div>
 
               </div>
@@ -337,11 +337,11 @@
                 ></svg>
                 <div>
                   <p>
-                    I set each channel to zero in turn and measured the change in the predicted probability of <strong>right fist imagery</strong> in percentage points (pp).
+                    For each bar I reran the decoder with that channel set to zero, keeping everything else fixed. A positive bar means the score for <strong>right fist imagery</strong> went up, measured in percentage points (pp).
                   </p>
                   <div id="occlusion-bars" class="occlusion-bars"></div>
                   <p class="small-note">
-                    Larger circles indicate a bigger effect on this prediction. They cannot tell us where a thought originates.
+                    The size of each circle tells me how sensitive the model was to that channel on this trial. It can’t tell me where the signal originated in the brain.
                   </p>
                 </div>
               </div>
@@ -363,7 +363,7 @@
                 ><span><i class="beta-dot"></i> Beta · 13 to 30 Hz</span>
               </div>
               <p class="small-note">
-                I averaged power across the nine channels and selected the frequency bands using <a href="/research#ref-1">earlier motor imagery research</a>. The spectrum alone cannot identify the imagined movement.
+                I averaged power across the nine channels and marked two bands that come up in <a href="/research#ref-1">motor imagery studies</a>. Averaging like this makes the peaks easier to see but loses the distinction between C3 and C4.
               </p>
             </div>
           </div>
@@ -376,12 +376,12 @@
             <h2>Results on unseen participants</h2>
           </div>
           <p>
-            For the decoder to work for someone new, it needs to recognise the imagined movement without relying on familiar patterns in one person’s EEG. That’s why I kept each person’s recordings together and split the study into three groups.
+            If I shuffled individual trials, I could end up training and testing on EEG from the same person. I wanted to know how the decoder would do on someone new, so I kept all of each person’s recordings in one group.
           </p>
         </div>
-        <p class="study-counts">Of the <strong id="people-count">106</strong> people with usable recordings in the <a href="https://physionet.org/content/eegmmidb/1.0.0/">PhysioNet dataset</a>, <strong id="test-count">21</strong> were reserved for the final test. Here’s how I used the <strong id="trial-count">4,766</strong> trials.</p>
+        <p class="study-counts">After checking the recordings, I had <strong id="trial-count">4,766</strong> usable trials from <strong id="people-count">106</strong> people in the <a href="https://physionet.org/content/eegmmidb/1.0.0/">PhysioNet dataset</a>, including <strong id="test-count">21</strong> people whose recordings I set aside for the final test.</p>
         <ol class="study-steps" id="split-strip"></ol>
-        <p class="test-intro">The <a href="#studio">demo above</a> replays each test participant’s first six usable trials. The results below include all 945 test trials. First, I scored how well the model distinguished left from right. Then I counted how often it was confident enough to move the cursor.</p>
+        <p class="test-intro">The <a href="#studio">replay</a> uses the first six usable trials per person, whereas the results here include all 45. I scored the compact CNN on every prediction, giving both hands and every person equal weight, then counted how many of the commands it actually sent were correct.</p>
         <div class="metric-row">
           <div class="metric-card">
             <span>Balanced accuracy across participants</span
@@ -422,7 +422,7 @@
               </table>
             </div>
             <p class="small-note">
-              I averaged accuracy for the two hands within each person, then gave each person equal weight. Guessing gives 50% on this measure. I chose the model using the validation column alone.
+              The spatial filter (CSP) actually did slightly better on the test set. I’d already picked the CNN on validation, so switching now would let the test results influence my choice.
             </p>
 
           </div>
@@ -439,7 +439,7 @@
               aria-label="Accuracy on unseen participants versus fraction of trials retained as the confidence threshold changes"
             ></svg>
             <p class="small-note">
-              Each point represents one confidence threshold. Towards the left the model acts less often, so even a single mistake can make a large difference to the score.
+              The further left a threshold sits on this plot, the fewer commands I have to score. Once I’m down to a handful, even one wrong guess can shift the accuracy quite a bit.
             </p>
           </div>
         </div>
@@ -452,7 +452,7 @@
             </div>
             <div id="participant-chart" class="participant-chart"></div>
             <p class="small-note">
-              Each bar shows one person’s balanced accuracy across all 45 test trials. The dotted line marks chance at 50%.
+              Each bar gives equal weight to left and right cue accuracy across one person’s 45 trials, with the dotted line marking chance at 50%.
             </p>
           </div>
           <div class="card">
@@ -463,13 +463,13 @@
             </div>
             <div id="robustness-chart" class="robustness-chart"></div>
             <p class="small-note">
-              The model stays fixed throughout. These comparisons show how it copes with a specific disturbance. Live control would need separate testing.
+              I kept the CNN fixed and reran all 945 trials with the same disturbances you can try in the replay. Muting C3 or C4 cost about eight percentage points of balanced accuracy, more than either level of added noise.
             </p>
           </div>
         </div>
         <details class="methods-details">
           <summary>
-            Inspect calibration, confusion matrix and data exclusions
+            Calibration, confusion matrix and data exclusions
           </summary>
           <div class="methods-grid">
             <div>
@@ -486,7 +486,7 @@
               <h3>Every prediction, including errors</h3>
               <div id="confusion-matrix"></div>
               <p class="small-note">
-Rows show the cue and columns show the prediction across all test trials before abstention.
+The rows show which hand the cue specified and the columns show what the model predicted, including the trials where the cursor stayed still.
               </p>
               <h4>Data quality audit</h4>
               <p id="quality-summary"></p>
@@ -512,7 +512,7 @@ Rows show the cue and columns show the prediction across all test trials before 
             <article>
               <h3>The main research question</h3>
               <p>
-                How often can I expect the cursor to go the right way for a new user, and how often would they be left waiting?
+                If someone new sat down to use this, how often would the cursor go the right way and how often would they be left waiting?
               </p>
               <p>
                 I compared a spatial filtering method called common spatial patterns <a href="/research#ref-4">[4]</a> with a small neural network inspired by EEGNet <a href="/research#ref-5">[5]</a> and two simpler baselines.
@@ -521,19 +521,19 @@ Rows show the cue and columns show the prediction across all test trials before 
             <article>
               <h3>Limits of the evidence</h3>
               <p>
-                The <a href="/research#results">original model</a> scored above chance, but it rarely gave a command at the fallback threshold.
+                What worries me about the <a href="/research#results">original result</a> is that most people in the test set could have sat through all 45 cues without seeing the cursor move once.
               </p>
               <p>
-                Visual cues, eye movements and muscle artefacts may contribute to the predictions, so classification performance alone cannot demonstrate that the model has isolated motor intention.
+                I also can’t tell how much of the signal came from imagining the movement, looking at the cue or tensing a muscle.
               </p>
             </article>
             <article>
               <h3>Further evaluation</h3>
               <p>
-                I repeated the comparison with <a href="/research/unseen">a separate dataset from Dreyer and colleagues</a>. I trained new models and tested on 27 people, so I still don’t know how well the original PhysioNet decoder would transfer.
+                With <a href="/research/unseen">recordings from Dreyer and colleagues</a> I trained fresh models and tested them on 27 people. I’d still need a separate experiment to find out how well the original PhysioNet model travels between datasets.
               </p>
               <p>
-                I also checked <a href="/research/commands">how often the cursor would move during rest</a> using recordings from four people. Neither study tested live control.
+                I used recordings from four other people to check <a href="/research/commands">how often the cursor would move during rest</a>. Both experiments used replay, so nobody could adjust what they were doing in response to the cursor.
               </p>
             </article>
           </div>
@@ -541,7 +541,7 @@ Rows show the cue and columns show the prediction across all test trials before 
             <div>
               <h3>Reports and source material</h3>
               <p>
-                You can inspect the predictions, repeat the analyses or try the exercise with a class.
+                I put together a short teaching exercise around the replay and linked it here alongside the methods, predictions and source data.
               </p>
             </div>
             <div><a href="/research/unseen">New participant study</a><a href="/research/commands">Command audit and session study</a><a href="/research">Research report and references</a><a href="/research/adaptation">Calibration and alignment comparison</a><a href="/research/reliability">Participant reliability audit</a><a href="/research/pretraining">Unlabelled EEG learning study</a><a href="https://github.com/shrut10/intentlab-bci/blob/main/docs/TEACHING.md">20 minute teaching exercise</a><a href="https://physionet.org/content/eegmmidb/1.0.0/"
@@ -570,7 +570,7 @@ Rows show the cue and columns show the prediction across all test trials before 
           <div>
             <h2 id="field-heading">Reflections on developments in the field</h2>
           </div>
-          <p>When I read about a new brain computer interface, I want to know which part I could test with the recordings I have, and where I’d need to start collecting different data.</p>
+          <p>These are the papers that made me go back to my own code or wonder what else I’d need to record. I’ve included what I could check with the data I had and what I’d still like to try.</p>
         </div>
         <div id="reflections-list"></div>
         <noscript>The interactive timeline needs JavaScript. <a href="/research/commands#methods">Read the study methods and sources</a>.</noscript>

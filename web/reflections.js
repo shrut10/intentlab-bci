@@ -10,13 +10,13 @@
       url: "https://doi.org/10.21203/rs.3.rs-11989564/v1",
       title: "What could one extra sample give away?",
       reflection:
-        "I had to read the 97% figure twice. In Mostafa’s reanalysis of EEG recorded inside the ear, the task was to tell fixation from imagined movement. A single sample’s difference in the length of the recordings gave the classifier a clue. The question I’m interested in, which hand someone imagined moving, was much harder to answer.",
+        "Mostafa traced a 97% result for telling fixation from imagined movement to a single sample’s difference in the length of the EEG windows. On the question I’m interested in, which hand someone imagined moving, the ear electrodes gave 52% accuracy. That got me wondering what my code would do if I dropped the very last sample.",
       windowExample: true,
       report: "https://github.com/shrut10/intentlab-bci/actions/runs/51611826957",
-      reportLabel: "See the original window check",
+      reportLabel: "Original window check on GitHub",
       question: "What I changed in IntentLab",
       experiment:
-        "The demo already required exactly 480 samples. I found I could bypass that check by calling the function that measures power in each frequency band directly. That function now rejects 479 and 481 samples. I ran all 3,821 training and validation trials through both versions and got exactly the same 103,167 values. This protects future experiments without changing the decoder’s accuracy.",
+        "The demo already checked for exactly 480 samples, but calling the function that measures power in each frequency band directly let me slip 479 or 481 past it. I added the same check there, then ran all 3,821 training and validation trials through both versions. All 103,167 values matched exactly, so the fix leaves the existing results intact.",
     },
     {
       date: "2026-11-20",
@@ -24,7 +24,7 @@
       url: "https://arxiv.org/abs/2611.27029v1",
       title: "If I look left, have I chosen to turn left?",
       reflection:
-        "I keep coming back to a fork in a virtual forest. I’d like to look down one path without committing to it. Qiu and colleagues paired EEG with video from 40 people going about everyday tasks. Their model learnt to predict features of the view 0.2 seconds ahead. I’m curious how much of that information would still be there if I imagined a turn while sitting still.",
+        "If I’m in a virtual forest and the path forks, I’d like to be able to look down the left path without my avatar immediately heading that way. Qiu and colleagues paired EEG with video from 40 people going about everyday tasks and predicted features of the view 0.2 seconds ahead. I wonder how much of that information would still be there if I sat still and imagined turning.",
       question: "How I’d separate a glance from a choice",
       experiment:
         "I’d record gaze and EEG together, asking people to look one way while imagining a hand movement to steer the other way. On new participants, I’d compare the decoder with a model using gaze alone and count how often each follows the intended turn when the two disagree.",
@@ -35,10 +35,10 @@
       url: "https://doi.org/10.1038/s41467-026-78804-2",
       title: "Would I trust the decoder to undo a move?",
       reflection:
-        "Weger and colleagues used electrodes inside the skull to pick up a response when a game made the wrong move. They tested automatic correction during play with two people. What worries me is the reverse case. If I’ve finally managed to turn the right way, how often would the system undo it?",
+        "Weger and colleagues tested automatic correction in a game with two people, using electrodes inside the skull to pick up a response when the game made the wrong move. What I’d want to know before adding anything like that to a cursor is how often it would undo a move I’d actually wanted.",
       question: "What I’d need to test a correction",
       experiment:
-        "IntentLab’s recordings don’t tell me when someone noticed a mistake. I’d need scalp EEG timed to the moment each move appeared, with a record of what the player wanted. I’d count mistakes corrected and good moves reversed separately, then compare the final number of correct moves with correction switched off.",
+        "Since the people in these recordings never saw my cursor, I’d need new scalp EEG timed to the moment each move appeared, with a record of what the player wanted. I’d count mistakes corrected and good moves reversed separately, then compare the final number of correct moves with correction switched off.",
     },
     {
       date: "2026-05-01",
@@ -46,13 +46,13 @@
       url: "https://arxiv.org/abs/2605.01014v1",
       title: "What if I’m imagining moving my feet?",
       reflection:
-        "Liu and colleagues make a distinction that matters for IntentLab. Is someone imagining a movement, and is it one the interface understands? The Zhou recordings let me check this. I counted each cue once, even if the decoder sent several hand commands while the person was asked to imagine moving their feet.",
+        "Liu and colleagues got me thinking about a problem with a decoder that only knows left and right hands. What happens when someone is imagining a movement it has no label for? I went back to the foot imagery trials in the Zhou recordings and counted each cue once, even when the decoder sent several hand commands.",
       comparison: [
         { label: "Foot cues with a hand command", total: 200, counts: [97, 23] },
         { label: "Hand cues with a correct first command", total: 400, counts: [189, 71] },
       ],
       report: "/research/commands",
-      reportLabel: "Inspect the recorded sessions",
+      reportLabel: "Recorded sessions and command timings",
       question: "How I’d check whether the detector recognises the difference",
       experiment:
         "The detector also missed useful hand movements, so it may simply be quieter. I’d use separate validation recordings to match the two methods on correct hand responses, then compare unwanted commands during foot imagery in fresh sessions.",
@@ -63,7 +63,7 @@
       url: "https://doi.org/10.1038/s41598-026-36431-3",
       title: "Who gets better with practice?",
       reflection:
-        "In Mannan and colleagues’ virtual forest, five participants practised imagining walking and saw their avatar respond. Classification accuracy improved over several sessions. When I replay a recording in IntentLab, the person who made it can’t see my decoder’s mistakes or adjust what they do next.",
+        "Classification accuracy improved over several sessions as five people practised imagining walking and watched their avatar respond in Mannan and colleagues’ virtual forest. That’s the part I can’t recreate with a recording, because the person who made it never gets to see my decoder’s mistakes or adjust what they do next.",
       question: "How I’d distinguish practice from retraining",
       experiment:
         "I’d keep the decoder fixed while people practised with feedback, saving the EEG, cues and movements from each visit. I’d score the same recordings again with a retrained decoder and compare correct first turns and unintended turns per minute of rest for each person.",
@@ -102,7 +102,7 @@
     figure.append(
       element("strong", "Three seconds in IntentLab’s frequency analysis"),
       diagram,
-      element("figcaption", "Each strip covers 160 samples and starts halfway through the previous one. With 480 samples, five strips fit. Take away the last sample and only four fit."),
+      element("figcaption", "Each strip covers 160 samples and the next starts 80 samples later. With all 480 samples I can fit five complete strips, but losing just the last sample leaves me with four."),
     );
     return figure;
   }

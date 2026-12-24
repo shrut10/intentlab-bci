@@ -36,14 +36,14 @@ async function api(path, options = {}, onTiming = null) {
     });
     if (!response.ok)
       throw new Error(
-        `The server returned ${response.status}; please try again`,
+        `Server error ${response.status}`,
       );
     const result = await response.json();
     if (onTiming) onTiming(performance.now() - started);
     return result;
   } catch (error) {
     if (error.name === "AbortError")
-      throw new Error("The server took too long to respond; please try again");
+      throw new Error("The server took too long to respond");
     throw error;
   } finally {
     clearTimeout(timer);
@@ -131,7 +131,7 @@ async function decode(moveCursor = false) {
     return true;
   } catch (error) {
     if (sequence === state.request) {
-      showError(`Unable to decode the recording: ${error.message}`);
+      showError(`Unable to decode the recording (${error.message})`);
       state.prediction = null;
       drawPair(null);
       drawWaveform();
@@ -142,7 +142,7 @@ async function decode(moveCursor = false) {
       $("spectrum").replaceChildren();
       $("decision-title").textContent = "Prediction unavailable";
       $("decision-explanation").textContent =
-        "Run the decoder again to retry the command";
+        "You can retry this recording with Run decoder";
       stopReplay();
     }
     return false;
@@ -155,8 +155,19 @@ async function decode(moveCursor = false) {
 }
 
 function renderPrediction(prediction, moveCursor, roundTripMs) {
-  $("left-prob").textContent = pct(prediction.left_probability, 0);
-  $("right-prob").textContent = pct(prediction.right_probability, 0);
+  // On S010’s sixth trial the CNN gives 74.94%, which rounded to 75%
+  // and made the correctly withheld command look like a bug.
+  const threshold = pct(prediction.threshold, 0);
+  let digits = 1;
+  while (!prediction.accepted && digits < 3 &&
+    parseFloat(pct(prediction.confidence, digits)) >= parseFloat(threshold)) digits++;
+  const score = pct(prediction.confidence, digits);
+  const roundedUp = !prediction.accepted && parseFloat(score) >= parseFloat(threshold);
+  for (const hand of ["left", "right"]) {
+    const probability = prediction[hand + "_probability"];
+    const limit = roundedUp && probability === prediction.confidence;
+    $(hand + "-prob").textContent = limit ? "<" + threshold : pct(probability, digits);
+  }
   $("left-fill").style.width = pct(prediction.left_probability, 3);
   $("latency").textContent = `Server processing ${prediction.latency_ms.toFixed(1)} ms`;
   $("request-latency").textContent = `Browser round trip ${roundTripMs.toFixed(1)} ms`;
@@ -165,9 +176,12 @@ function renderPrediction(prediction, moveCursor, roundTripMs) {
   $("decision-title").textContent = prediction.accepted
     ? `${label === "left" ? "Left" : "Right"} command`
     : "No command";
+  const cue = prediction.recorded_label === 0 ? "left" : "right";
+  const choice = agrees ? `The ${label} prediction matches the cue` : `The model picked ${label} for a ${cue} cue`;
+  const reason = roundedUp ? "confidence falls just short of" : `${score} confidence falls short of`;
   $("decision-explanation").textContent = prediction.accepted
-    ? `${pct(prediction.confidence, 0)} confidence · ${agrees ? "matches" : "does not match"} the recorded cue`
-    : `The model favours the ${label} hand, but its confidence of ${pct(prediction.confidence, 0)} falls below the ${pct(prediction.threshold, 0)} threshold.`;
+    ? `${choice} and its confidence of ${score} meets the ${threshold} threshold.`
+    : `${choice}, but ${reason} the ${threshold} threshold.`;
   $("command-state").textContent = prediction.accepted
     ? `${label} ${label === "left" ? "←" : "→"}`
     : "Abstained";
@@ -219,13 +233,13 @@ function drawWaveform() {
   const green = colours.getPropertyValue("--green");
   const orange = colours.getPropertyValue("--orange");
   const muted = colours.getPropertyValue("--muted");
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = colours.getPropertyValue("--paper");
   ctx.fillRect(0, 0, w, h);
-  ctx.font = '12px Arial, sans-serif';
+  ctx.font = `12px ${colours.fontFamily}`;
   ctx.lineWidth = 1;
   for (let i = 0; i <= 6; i++) {
     const x = left + ((right - left) * i) / 6;
-    ctx.strokeStyle = "#ced9da";
+    ctx.strokeStyle = colours.getPropertyValue("--line");
     ctx.beginPath();
     ctx.moveTo(x, top);
     ctx.lineTo(x, bottom + 4);
@@ -247,10 +261,10 @@ function drawWaveform() {
     const dropped = state.prediction.drop_channel === name;
     const highlighted = name === "C3" || name === "C4";
     ctx.fillStyle = dropped ? muted : highlighted ? orange : green;
-    ctx.font = `${highlighted ? 'bold ' : ''}12px Arial, sans-serif`;
+    ctx.font = `${highlighted ? 'bold ' : ''}12px ${colours.fontFamily}`;
     ctx.textAlign = "left";
     ctx.fillText(name, 2, y + 3);
-    ctx.strokeStyle = "#e4ebeb";
+    ctx.strokeStyle = colours.getPropertyValue("--wash");
     ctx.beginPath();
     ctx.moveTo(left, y);
     ctx.lineTo(right, y);
@@ -380,20 +394,20 @@ function renderEvidence() {
   $("metric-score").innerHTML =
     `${(result.participant_balanced_accuracy * 100).toFixed(1)}<span>%</span>`;
   $("metric-ci").textContent =
-    `Chance is 50%. The 95% bootstrap interval across participants is ${pct(result.bootstrap_95_ci[0])} to ${pct(result.bootstrap_95_ci[1])}.`;
+    `50% by chance · 95% bootstrap interval across participants ${pct(result.bootstrap_95_ci[0])} to ${pct(result.bootstrap_95_ci[1])}`;
   $("metric-accuracy").innerHTML =
     overview.operating_point.accuracy == null
       ? "N/A"
       : `${(overview.operating_point.accuracy * 100).toFixed(1)}<span>%</span>`;
   const { retained, accuracy, coverage } = overview.operating_point;
   $("metric-coverage").textContent = retained
-    ? `${Math.round(retained * accuracy)} correct out of ${retained} commands at ${pct(overview.threshold, 0)} confidence or higher.`
+    ? `${Math.round(retained * accuracy)} correct out of ${retained} commands at ${pct(overview.threshold, 0)} confidence or higher`
     : "No commands to score";
   $("metric-retained").textContent = pct(coverage);
-  $("metric-count").textContent = `${retained} of ${result.n} trials passed the threshold. The cursor stayed still on the other ${result.n - retained}.`;
+  $("metric-count").textContent = `${retained} of ${result.n} trials reached the threshold, leaving the cursor still on the other ${result.n - retained}`;
   $("operating-caveat").textContent = overview.threshold_target_met
-    ? "The confidence threshold was chosen on validation participants, with test performance and accuracy on retained trials reported as estimates from an offline experiment"
-    : "I wanted at least 75% of commands to be correct while responding to at least 20% of validation trials and accepting at least 100. No threshold met all three requirements, so I used the planned 75% confidence fallback. The high accuracy on those few test commands tells me very little about how useful the cursor would be.";
+    ? "I fixed the threshold on the validation group before scoring these recordings, so the figures describe how the model did in replay."
+    : "I wanted the model to get at least 75% of commands right while answering 20% or more of the validation trials, with a minimum of 100 commands. No threshold managed all three, so I used the fallback I’d picked in advance, 75% confidence.";
   $("models-table").innerHTML = Object.entries(report.models)
     .map(
       ([key, model]) =>
@@ -401,9 +415,9 @@ function renderEvidence() {
     )
     .join("");
   const stages = [
-    ["train", "Train", "Learn patterns that distinguish left from right."],
-    ["validation", "Validate", "Choose the model and check its confidence rule."],
-    ["test", "Test", "Freeze those choices and score the remaining people."],
+    ["train", "Training", "Where each model learnt to tell left from right"],
+    ["validation", "Validation", "Where I chose a model and checked the confidence rule"],
+    ["test", "Test", "Where I scored the chosen model on new people"],
   ];
   $("split-strip").innerHTML = stages.map(([key, title, purpose]) => {
     const count = overview.counts[key];
@@ -439,7 +453,7 @@ function renderEvidence() {
     bar.style.width = `${bar.dataset.width}%`;
   });
   $("calibration-summary").textContent =
-    `After temperature scaling on validation participants, the test Brier score was ${result.brier.toFixed(3)} and expected calibration error was ${pct(result.ece)}. A lower Brier score is better. The curve compares confidence with observed accuracy.`;
+    `For a point to sit on the diagonal, predictions at 70% confidence would need to be right about seven times in ten. After I adjusted confidence on the validation group using temperature scaling, the test Brier score was ${result.brier.toFixed(3)} (lower is better) and the expected calibration error was ${pct(result.ece)}.`;
   lineChart(
     "calibration-chart",
     result.reliability.map((bin) => ({
@@ -456,7 +470,7 @@ function renderEvidence() {
     (row) => !row.trial,
   ).length;
   $("quality-summary").textContent =
-    `I checked all 327 files against the published checksums. I excluded ${recordingExclusions} recordings with a different sampling rate and ${overview.quality_exclusions.length - recordingExclusions} individual trials under the predefined rules. The original recordings remain available from PhysioNet.`;
+    `I checked the 327 files against PhysioNet’s published checksums, then excluded ${recordingExclusions} recordings with a different sampling rate and ${overview.quality_exclusions.length - recordingExclusions} individual trials under the rules in the protocol.`;
 }
 
 async function replay() {
@@ -475,7 +489,7 @@ async function replay() {
     if (token !== state.replay) return;
     $("trial-select").value = trials[i].id;
     $("replay-status").textContent =
-      `Trial ${i + 1} of ${trials.length} · each accepted prediction moves the simulated cursor`;
+      `Trial ${i + 1} of ${trials.length} · recorded EEG from participant ${trials[i].subject}`;
     const success = await decode(true);
     if (!success || token !== state.replay) return;
     await new Promise((resolve) => setTimeout(resolve, 1200));
@@ -483,7 +497,7 @@ async function replay() {
   if (token === state.replay) {
     stopReplay();
     $("replay-status").textContent =
-      "Replay complete; the cursor moved only for accepted commands";
+      "Replay complete · only predictions that reached the threshold could move the cursor";
   }
 }
 
@@ -522,7 +536,7 @@ async function initialise() {
     $("threshold").value = Math.round(overview.threshold * 100);
     $("threshold-value").textContent = pct(overview.threshold, 0);
     $("threshold-note").textContent =
-      "The higher score has to reach this value before the cursor can move.";
+      "The slider changes what gets through to the cursor when you press Run decoder or replay the six trials.";
     [
       "subject-select",
       "trial-select",
@@ -540,7 +554,7 @@ async function initialise() {
     await decode(false);
   } catch (error) {
     showError(
-      `Unable to load the experiment: ${error.message}; refresh to retry`,
+      `Unable to load the experiment (${error.message})`,
     );
   }
 }

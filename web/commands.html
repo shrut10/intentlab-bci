@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Inspect commands during imagined movement and instructed rest, with participant results, recorded timing and a reusable local audit viewer" />
+  <meta name="theme-color" content="#0e1519" />
+  <meta name="description" content="I replayed EEG from four people to see how often a decoder would move during rest and which hand cues it would miss if I added a task detector." />
   <title>Command audit | IntentLab</title>
   <link rel="canonical" href="https://intentlab-bci.vercel.app/research/commands" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/static/commands.css" />
-  <script src="/static/commands.js" defer></script>
-  <script defer src="/static/navigation.js"></script>
+  <link rel="stylesheet" href="/static/commands.css?v=ink-2" />
+  <script src="/static/commands.js?v=ink-2" defer></script>
+  <script defer src="/static/navigation.js?v=ink-2"></script>
 </head>
 <body>
   <a class="skip-link" href="#command-report">Skip to the command audit</a>
@@ -30,19 +31,19 @@
   </header>
   <main id="command-report" class="command-page">
     <header class="command-heading">
-      <h1>Audit commands over time</h1>
-      <p class="lead">I wanted to know what happens between cues. Replay a session and check when the decoder would move the cursor while someone was asked to rest, then see how many useful commands it loses when I add a task detector.</p>
-      <p class="scope-note">I counted rest from the instructions on screen. The recordings cannot tell me whether the person actually intended to act, or how they would respond to a live cursor.</p>
-      <div class="page-links"><a href="#inspect">Inspect the results</a><a href="#reuse">Use your own predictions</a><a href="#methods">Methods and sources</a></div>
+      <h1>Commands between cues</h1>
+      <p class="lead">I’d been giving the decoder three seconds of EEG at a time, each time knowing someone had been asked to imagine moving a hand. I was curious what it would do if I let it keep guessing through the breaks.</p>
+      <p class="scope-note">In this separate replay I added a detector for when someone was doing the task. Across four people, commands during instructed rest fell from 5.8 to 0.9 per minute, but the number of hand cues that got a correct first command fell from 189 to 71 out of 400.</p>
+      <div class="page-links"><a href="#inspect">Results</a><a href="#timeline-section">Session timeline</a><a href="#reuse">Your own predictions</a><a href="#methods">Methods and sources</a></div>
     </header>
 
     <p id="command-status" class="status-line" role="status" aria-live="polite">Loading the published study</p>
     <div id="command-error" class="error-message" role="alert" hidden></div>
     <button id="reload-study" class="solid-button secondary" type="button" hidden>Try loading the study again</button>
-    <noscript><p class="error-message">This viewer needs JavaScript to display the saved results; you can still read the <a href="https://github.com/shrut10/intentlab-bci/blob/main/docs/COMMANDS.md">methods and local audit instructions</a></p></noscript>
+    <noscript><p class="error-message">The timeline needs JavaScript, but the <a href="https://github.com/shrut10/intentlab-bci/blob/main/docs/COMMANDS.md">methods and local audit instructions</a> are available separately.</p></noscript>
 
     <section id="inspect" class="audit-section" aria-labelledby="inspect-title" hidden>
-      <div class="section-heading"><div><h2 id="inspect-title">Read the recorded results</h2></div><button id="download-audit" class="solid-button secondary" type="button">Download this audit</button></div>
+      <div class="section-heading"><div><h2 id="inspect-title">Session results</h2></div><button id="download-audit" class="solid-button secondary" type="button">Download this audit</button></div>
       <p id="report-provenance" class="provenance"></p>
       <div class="controls">
         <label>Model condition<select id="command-condition"></select></label>
@@ -53,16 +54,16 @@
       <div id="command-metrics" class="metrics" aria-label="Command outcomes"></div>
       <p id="exposure-note" class="small-note"></p>
 
-      <h3>Every participant</h3>
-      <p class="small-note">I’ve kept everyone in the table, including people who received no commands, because the pooled figures can hide those differences.</p>
+      <h3>Results by participant</h3>
+      <p class="small-note">In the published test session, switching on the detector took S1 from 52 correct first commands to just one in 100 cues, while S4 went from 37 to 52. I’ve kept the two model conditions side by side in the menu so you can compare the counts for the same people.</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Participant results, scroll horizontally if needed">
         <table class="audit-table"><caption>Outcomes under the displayed operating rule</caption><thead><tr><th scope="col">Participant</th><th scope="col">Commands</th><th scope="col">Idle commands / min</th><th scope="col">First command correct / cues</th><th scope="col">Cues without a correct command</th><th scope="col">Median time to correct command</th><th scope="col">Latency observations</th></tr></thead><tbody id="command-participants"></tbody></table>
       </div>
     </section>
 
     <section id="timeline-section" class="audit-section" aria-labelledby="timeline-title" hidden>
-      <div class="section-heading"><div><h2 id="timeline-title">Inspect a session</h2></div></div>
-      <p class="section-intro">The upper row shows the annotated task, and the two command rows show what the policy emitted; shaded gaps mark missing prediction intervals; they are not removed from the idle exposure denominator</p>
+      <div class="section-heading"><div><h2 id="timeline-title">Session timeline</h2></div></div>
+      <p class="section-intro">I’ve lined up the instructions at the top with the decoder’s left and right commands below. Moving the slider through a session shows when the decoder fired between cues, or stayed quiet through an entire cue. Shaded gaps mark missing predictions, and any rest time in those gaps still counts towards the rate.</p>
       <div class="controls timeline-controls">
         <label>Participant and session<select id="command-session"></select></label>
         <label>Visible duration<select id="timeline-duration"><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="120" selected>120 seconds</option><option value="300">300 seconds</option></select></label>
@@ -75,27 +76,26 @@
         <table class="audit-table"><caption id="command-table-caption">Commands in this interval</caption><thead><tr><th scope="col">Time in recording</th><th scope="col">Command</th><th scope="col">Annotated task</th><th scope="col">Outcome</th><th scope="col">Decision score</th></tr></thead><tbody id="command-events"></tbody></table>
       </div>
       <p id="table-limit-note" class="small-note"></p>
-      <details class="annotation-details"><summary>Read the annotation intervals in this view</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Annotated task intervals"><table class="audit-table"><caption>Full event boundaries for annotations overlapping the visible interval</caption><thead><tr><th scope="col">Start</th><th scope="col">End</th><th scope="col">Annotated task</th><th scope="col">Event</th></tr></thead><tbody id="annotation-intervals"></tbody></table></div><p id="annotation-limit-note" class="small-note"></p></details>
+      <details class="annotation-details"><summary>Task intervals in this view</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Annotated task intervals"><table class="audit-table"><caption>Full event boundaries for annotations overlapping the visible interval</caption><thead><tr><th scope="col">Start</th><th scope="col">End</th><th scope="col">Annotated task</th><th scope="col">Event</th></tr></thead><tbody id="annotation-intervals"></tbody></table></div><p id="annotation-limit-note" class="small-note"></p></details>
     </section>
 
     <section id="reuse" class="audit-section" aria-labelledby="reuse-title">
-      <h2 id="reuse-title">Inspect your own prediction stream</h2>
-      <p class="section-intro">Create an audit from timestamped predictions and annotated intervals using the local Python tool, then open its JSON report here; your file stays in this browser and is never uploaded; the viewer displays supplied results without independently verifying their source</p>
+      <h2 id="reuse-title">Your own recording timeline</h2>
+      <p class="section-intro">I built the viewer around a table of left and right predictions with timestamps and a second table of task intervals. The local Python tool turns those into a JSON report that opens in this browser without an upload. The viewer can check its format but can’t verify where the predictions came from.</p>
       <div class="file-controls"><label class="solid-button file-button" for="local-command-audit">Open a local audit JSON<input id="local-command-audit" type="file" accept=".json,application/json" /></label><button id="restore-study" class="solid-button secondary" type="button" disabled>Restore the published study</button></div>
-      <p class="small-note">Command audit schema 1.0 · Maximum file size 5 MB · Keep your original report because a page refresh restores the published study</p>
-      <p><a class="text-link" href="https://github.com/shrut10/intentlab-bci/blob/main/docs/COMMANDS.md">Read the input format and run the audit locally</a></p>
+      <p class="small-note">Command audit schema 1.0 · Maximum file size 5 MB · Refreshing the page restores the published study</p>
+      <p><a class="text-link" href="https://github.com/shrut10/intentlab-bci/blob/main/docs/COMMANDS.md">Input format and local audit guide</a></p>
     </section>
 
     <section id="methods" class="audit-section methods" aria-labelledby="methods-title">
-      <h2 id="methods-title">About the published study</h2>
-      <p>The published study uses Zhou2016 recordings from four people, with separate sessions for training, validation and testing; the comparison asks whether a model trained with instructed rest emits fewer unwanted commands than one trained only to distinguish movement classes, while session separation assesses later recordings from these same people, rather than transfer to new participants</p>
-      <p>The operating rule is chosen using validation data and then kept fixed for the test session; a command needs a high enough score for the selected agreement time, with another command blocked until the previous direction is released and the cooldown has passed</p>
-      <p>Waiting can reduce unwanted commands while also leaving intended actions unanswered, so idle activations, missed cues, repeated commands and latency must be read together</p>
-      <p>The rest gate multiplies a movement probability by a separate task score, so its output is a decision score rather than a calibrated probability of the intended action</p>
-      <p>Movement cues show arrows while rest uses a black screen, so the task detector may partly distinguish visual stimulation or recording artefacts rather than intention alone; this study does not isolate the cause of that distinction</p>
-      <p>Latency is measured from an annotated cue to the first correct emitted command and is reported only for cues that receive one; it excludes any hardware, transmission or physical action delay; the number of contributing cues is shown beside the median, while idle command rates use all annotated rest time, including periods without predictions, so the exposure and gap figures are part of the result</p>
-      <p><a href="https://arxiv.org/abs/2308.11656">Carrara and Papadopoulo, 2023</a> motivate evaluation through successive EEG windows with idle activity included; <a href="https://arxiv.org/abs/2605.01014">Liu and colleagues, 2026, preprint</a> investigate separating rest, supported imagery and activity outside the supported classes; these works inform the evaluation question, while this study uses its own task detector and command metrics without reproducing either method</p>
-      <p>A replay with four participants cannot establish dependable assistive control; experimental instructions, gaze, muscle activity and session differences may influence the signals, and recorded rest does not provide a direct measure of an intention to remain still, while the original IntentLab decoder and its frozen results remain a separate experiment</p>
+      <h2 id="methods-title">How I scored the replay</h2>
+      <p>I used the Zhou2016 recordings from four people. For each person I fitted the models on session one, chose the command settings on session two and tested them on session three. This checks what happens when the same person comes back for another session. The <a href="/research/unseen">Dreyer experiment</a> asks how a model handles someone new.</p>
+      <p>Every half second I took the previous two seconds of EEG from 14 channels and used the power in three frequency bands to score left and right hand imagery. In the second version I multiplied each movement score by the probability that the person was doing the task. The product is a decision score, so I can’t read 0.9 as a 90% probability that someone wanted to move.</p>
+      <p>I wanted at most one command per minute of rest and a correct first command for at least half the hand cues. Neither version managed both on validation, so I used the same fallback rule for each. The winning direction had to score at least 0.9 for one second before a command could fire. The score then had to drop to 0.4 or below and the system had to wait at least 1.5 seconds before starting another command.</p>
+      <p>I only used the cue times to score the test replay, so the controller had no advance warning of a break. I counted rest from 5.5 to 8.5 seconds after a cue when that whole interval fitted and ended at least one second before the next cue. The foot imagery cues count as a separate task because the decoder only supports hand movements.</p>
+      <p>The delay runs from the cue to the first correct command, so a cue that never gets one contributes nothing to the median. That’s why I’ve put the number of observations beside the timing. For S1 with the detector, the test median comes from just one response. It excludes hardware, transmission and physical movement delays.</p>
+      <p>The instructions tell me when the person was asked to relax, but I can’t tell whether they wanted to stay still. Arrows appeared during imagery and the screen went black during rest, so the detector could be picking up a visual response, eye movements or muscle activity. Four recorded participants tell me very little about how someone might react to a live cursor.</p>
+      <p><a href="https://arxiv.org/abs/2308.11656">Carrara and Papadopoulo (2023)</a> motivated the idea of keeping idle periods in a sequence of EEG windows. <a href="https://arxiv.org/abs/2605.01014">Liu and colleagues (2026, preprint)</a> distinguish rest from both supported and unsupported movements. I borrowed those questions and used my own detector and scoring rules here.</p>
       <ul class="source-links"><li><a href="https://doi.org/10.1371/journal.pone.0162657">Zhou and colleagues, 2016 · Dataset paper</a></li><li><a href="https://figshare.com/articles/dataset/EEG_datasets_of_motor_imagery_experiments/2061654">Original recording archive on Figshare</a></li><li><a href="https://github.com/shrut10/intentlab-bci/blob/main/docs/COMMANDS.md">Protocol, definitions and reproduction guide</a></li><li><a href="/static/commands-study.json" download>Download the published study JSON</a></li></ul>
     </section>
   </main>

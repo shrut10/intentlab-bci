@@ -48,8 +48,17 @@
       accuracy: accepted ? correct / accepted : null, coverage: accepted / (accepted + withheld)};
   }
 
+  // A portfolio link may carry the position of this slider only. Nothing
+  // from the URL changes the independent single trial demo or model.
+  function initialThreshold(search) {
+    const values = new URLSearchParams(search).getAll("trialThreshold");
+    if (values.length !== 1 || !/^\d{2}(?:\.5)?$/.test(values[0])) return fallback;
+    const n = Number(values[0]);
+    return n >= 50 && n <= 95 && n % 2.5 === 0 ? n : fallback;
+  }
+
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = {participants, evaluate};
+    module.exports = {participants, evaluate, initialThreshold};
     return;
   }
   const root = document.getElementById("trial-explorer");
@@ -67,7 +76,7 @@
     root.innerHTML = `
       <div class="te-intro">
         <h3>Who gets a response?</h3>
-        <p>Try lowering the threshold from 75% to 60%. How many more people get a response and how many more times does the model choose the wrong hand?</p>
+        <p>At 75% confidence, most of the commands came from one person. I added this slider so you can see who else gets a response at 60% and how often the cursor goes the wrong way.</p>
         <div class="te-controls">
           <label for="te-threshold">Minimum confidence <output for="te-threshold" id="te-value"></output></label>
           <input id="te-threshold" type="range" min="50" max="95" step="2.5" value="75" />
@@ -88,15 +97,16 @@
         </div>
       </div>
       <div class="te-plot">
-        <p>Each mark is one trial in recording order. Open any row to see that person’s results.</p>
+        <p>Each row expands to show one person’s results, with all 45 trials in the order they were recorded.</p>
         <div class="te-head" aria-hidden="true">
           <span>ID</span><span>Run 04</span><span>Run 08</span><span>Run 12</span><span>Sent</span>
         </div>
         <div id="te-rows"></div>
       </div>
-      <p class="te-source">I’ve kept the compact CNN and all 945 <a href="${source}" download>test predictions</a> fixed. This slider only changes which predictions would trigger a command. Choosing a new threshold here would mean testing it on another group before I could trust the result.</p>`;
+      <p class="te-source">The slider works on all 945 <a href="${source}" download>saved predictions</a> from the compact CNN, independently of the replay settings above. If I picked a threshold after seeing these results, I’d need a fresh group of people to test it on.</p>`;
     const get = id => root.querySelector("#te-" + id);
     const input = get("threshold");
+    input.value = initialThreshold(window.location.search);
     const presets = root.querySelectorAll(".te-presets button");
     const views = Array.from(people, ([person, trials]) => {
       const detail = document.createElement("details");
@@ -127,15 +137,15 @@
       get("wrong").textContent = wrong;
       get("withheld").textContent = withheld;
       get("impact").textContent = accepted
-        ? `${correct} of ${accepted} ${accepted === 1 ? "command" : "commands"} matched the cue (${percent(accuracy)} accuracy). The model responded on ${percent(coverage)} of trials and issued at least one command for ${people.size - silent} of ${people.size} participants.`
+        ? `${correct} of ${accepted} ${accepted === 1 ? "command" : "commands"} matched the cue (${percent(accuracy)} accuracy). The cursor responded on ${percent(coverage)} of trials, with at least one command for ${people.size - silent} of ${people.size} people.`
         : "The model withheld every command, so there’s no accepted prediction to score.";
       get("note").textContent = value === fallback
-        ? "For 17 people, the cursor never moved. One person, S042, accounts for 20 of the 27 commands, including all three mistakes."
+        ? "S042 accounts for 20 of the 27 commands, including all three mistakes, while 17 people got through all 45 trials without a single response."
         : value === 50
-          ? "This counts every trial equally. The 61.1% figure above gives equal weight to each hand within a person, then averages across people."
+          ? "Here I’m counting every trial equally, which is why the percentage differs from the 61.1% above. That score gives both hands equal weight within each person before averaging across people."
           : accepted
-            ? `Compared with 75%, that’s ${difference(baseline.silent - silent, "person", "people")} receiving a response, ${difference(correct - baseline.correct, "correct command", "correct commands")} and ${difference(wrong - baseline.wrong, "error", "errors")}.`
-            : "An empty set of commands tells me nothing about how accurate the next one would be.";
+            ? `Compared with 75%, that’s ${difference(baseline.silent - silent, "person", "people")} getting a response, ${difference(correct - baseline.correct, "correct command", "correct commands")} and ${difference(wrong - baseline.wrong, "error", "errors")}.`
+            : "At this threshold even the most confident prediction in the test set falls short.";
       result.rows.forEach(({person, marks, hits, errors, sent}, i) => {
         const view = views[i];
         marks.forEach((mark, j) => { view.marks[j].className = mark; });
@@ -160,6 +170,6 @@
     .then(participants)
     .then(render)
     .catch(() => {
-      root.innerHTML = '<p>The trial map could not load. You can still inspect the <a href="/api/evaluation">published evaluation</a> or reload this page to try again.</p>';
+      root.innerHTML = '<p>The map couldn’t load, but the <a href="/api/evaluation">published evaluation</a> includes the counts for each threshold.</p>';
     });
 })();

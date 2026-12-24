@@ -1,17 +1,24 @@
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("/static/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
-  --paper: #fdfdfb;
-  --wash: #eef3f2;
-  --ink: #15272d;
-  --muted: #486067;
-  --green: #005b70;
-  --orange: #ad401e;
-  --line: #c9d3d4;
-  --rule: #789095;
-  --sans: Arial, Helvetica, sans-serif;
-  --mono: var(--sans);
+  --paper: #0e1519;
+  --wash: #19272e;
+  --ink: #f2f6f6;
+  --muted: #b6c7cf;
+  --green: #64dfc0;
+  --orange: #ffac79;
+  --line: #354951;
+  --rule: #66828e;
+  --sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
   --measure: 1180px;
   --gutter: clamp(18px, 5vw, 64px);
-  color-scheme: light;
+  color-scheme: dark;
   font-variant-numeric: tabular-nums;
 }
 * { box-sizing: border-box; }
@@ -40,10 +47,10 @@ summary::marker { color: var(--green); }
   left: 20px;
   z-index: 100;
   padding: 12px;
-  background: white;
+  background: var(--wash);
 }
 .skip-link:focus { top: 10px; }
-::selection { background: #fee7b8; color: var(--ink); }
+::selection { background: #335355; color: var(--ink); }
 :where(p, h1, h2, h3, summary) { overflow-wrap: anywhere; }
 :where(h1, h2, h3) { text-wrap: balance; line-height: 1.16; letter-spacing: -.026em; }
 .page-width, .site-header, .report-nav, .api-docs-header {
@@ -55,7 +62,7 @@ summary::marker { color: var(--green); }
   align-items: center;
   gap: 1rem;
   min-height: 74px;
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
   padding: .6rem 0;
 }
 body :is(.brand, .report-brand, .api-docs-brand) {
@@ -121,7 +128,7 @@ header .menu-toggle { display: none; }
   header nav#site-links a, .source-link { border-top: 1px solid var(--line); }
 }
 @media print {
-  :root { --gutter: 0px; --paper: white; --ink: #000; --muted: #333; }
+  :root { --gutter: 0px; --paper: white; --ink: #000; --muted: #333; --green: #005b70; --orange: #ad401e; --line: #b8c2c9; --wash: #eef3f2; color-scheme: light; }
   .site-header, .report-nav, .api-docs-header, .skip-link { display: none; }
   h1, h2, h3 { break-after: avoid; }
   tr, figure { break-inside: avoid; }

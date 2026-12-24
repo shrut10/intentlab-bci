@@ -319,7 +319,7 @@ def participant_plot(metrics):
         '<figure class="report-table-wrap">',
         f'<svg width="100%" height="{height}" role="img" aria-labelledby="unseen-plot-title unseen-plot-description">',
         '<title id="unseen-plot-title">Balanced accuracy for every reserved test participant</title>',
-        '<desc id="unseen-plot-description">Each point represents one participant under the selected model, ordered by participant identifier; the dashed line marks the 50 percent chance reference, and the following table provides the same values and trial counts</desc>',
+        '<desc id="unseen-plot-description">Each point represents one participant under the selected model, ordered by participant identifier. The dashed line marks the 50 percent chance reference and the table lists trial counts.</desc>',
         '<text x="2%" y="18" fill="var(--muted)" font-size="13">Person · Cohort</text>',
         '<text x="98%" y="18" text-anchor="end" fill="var(--muted)" font-size="13">Accuracy</text>',
     ]
@@ -348,7 +348,7 @@ def participant_plot(metrics):
     elements.extend(
         [
             "</svg>",
-            '<figcaption class="report-status">Each participant has equal weight in the primary mean; the dashed line is the 50% reference, and individual points are descriptive rather than tests of significance</figcaption>',
+            '<figcaption class="report-status">The dashed line marks the 50% chance reference. I gave each person equal weight in the mean and made no significance test for individual scores.</figcaption>',
             "</figure>",
         ]
     )
@@ -382,13 +382,16 @@ def validation_threshold_note(selection, metrics):
             f"{rule['minimum_retained_per_participant']} accepted trials, with a lowest count of {values['minimum_accepted_per_participant']}"
         )
     point = "selected threshold" if selection["validation_target_met"] else "fallback threshold"
-    opening = f"At the {point}, pooled accuracy among accepted validation predictions is {pct(values['pooled_accuracy'])}; "
+    opening = (
+        f"At the {point}, pooling the accepted validation trials gives "
+        f"{pct(values['pooled_accuracy'])} accuracy."
+    )
     if failures:
-        return opening + "the unmet requirements are: " + "; ".join(failures)
+        return opening + " " + " ".join(s[0].upper() + s[1:] + "." for s in failures)
     return (
         opening
-        + f"all {metrics['participant_count']} validation participants contribute at least "
-        + f"{values['minimum_accepted_per_participant']} accepted trials, meeting the declared minimum alongside the accuracy and coverage requirements"
+        + f" All {metrics['participant_count']} validation participants contributed at least "
+        + f"{values['minimum_accepted_per_participant']} accepted trials, meeting the minimum alongside the accuracy and coverage requirements."
     )
 
 
@@ -403,30 +406,38 @@ def render(report):
     rule = selection["rule"]
     primary_finding = (
         f"{LABELS[selected]} was selected using validation participants and reached "
-        f"{pct(metrics['participant_macro_balanced_accuracy'])} mean balanced accuracy across the 27 reserved test participants, "
-        f"with a 95% participant bootstrap interval of {pct(lower)} to {pct(upper)}; "
-        f"the declared primary criterion {'was met because the lower bound exceeds' if criterion else 'was not met because the lower bound does not exceed'} the 50% chance reference"
+        f"{pct(metrics['participant_macro_balanced_accuracy'])} mean balanced accuracy on the 27 test participants. "
+        f"The 95% bootstrap interval ran from {pct(lower)} to {pct(upper)}."
     )
     primary_scope = (
-        "This supports above chance classification under this recording protocol, while visual cues and other possible confounds limit any claim about intention itself"
+        "I counted this as evidence of above chance classification because even the lower end of the interval exceeded 50%. "
+        "I still can’t tell how much the visual cues helped."
         if criterion
-        else "This study does not meet its declared evidence criterion for above chance performance in the reserved participants; the saved result remains useful for inspecting where performance varies"
+        else "The primary criterion was not met because the lower bound does not exceed the 50% chance reference."
     )
-    validation_target = (
-        "met" if selection["validation_target_met"] else "not met, so the declared fallback was used"
+    threshold = f"{selection['threshold']:.2f}"
+    choice = (
+        f"The threshold of {threshold} met the separate validation target for issuing commands."
+        if selection["validation_target_met"]
+        else f"No threshold met the separate validation target for issuing commands, so I used the fallback of {threshold}."
+    )
+    answered = selective["participants_with_acceptance"]
+    recipients = (
+        f"all {answered}"
+        if answered == metrics["participant_count"]
+        else f"{answered} of {metrics['participant_count']}"
     )
     selective_finding = (
-        f"The separate threshold target was {validation_target} on validation data; at the fixed threshold of "
-        f"{selection['threshold']:.2f}, the test model accepted {selective['accepted']} of {metrics['trials']} trials, "
-        f"with {pct(selective['participant_macro_coverage'])} mean participant coverage and "
-        f"{selective['participants_without_acceptance']} participants receiving no accepted predictions"
+        f"{choice} On the test recordings the model answered {selective['accepted']:,} of "
+        f"{metrics['trials']:,} cues, giving {pct(selective['participant_macro_coverage'])} mean coverage. "
+        f"At that threshold {recipients} test participants received at least one answer."
     )
     split_rows = [
         [name.capitalize(), report["counts"][name]["participants"], report["counts"][name]["trials"], role]
         for name, role in (
-            ("train", "Fit transforms and both models"),
-            ("validation", "Choose the model and its threshold"),
-            ("test", "Evaluate once with those choices fixed"),
+            ("train", "Feature transforms and model fitting"),
+            ("validation", "Model and threshold selection"),
+            ("test", "Final scores with all choices fixed"),
         )
     ]
     cohort_rows = [
@@ -462,15 +473,16 @@ def render(report):
     paired_finding = (
         f"Covariance tangent space minus band power gives a paired difference of {difference['estimate'] * 100:+.2f} "
         f"percentage points on the test participants, with a 95% participant bootstrap interval from "
-        f"{difference['ci95'][0] * 100:+.2f} to {difference['ci95'][1] * 100:+.2f} percentage points; this secondary comparison does not revise model selection"
+        f"{difference['ci95'][0] * 100:+.2f} to {difference['ci95'][1] * 100:+.2f} percentage points."
     )
     test_cohorts = metrics["cohorts"]
     actual_trials = sum(report["counts"][split]["trials"] for split in PARTITION_COUNTS)
     nominal_trials = 87 * 2 * 40
     count_comparison = (
-        "matches the nominal total"
+        f"The two runs of 40 trials per person gave me the expected {actual_trials:,} eligible trials."
         if actual_trials == nominal_trials
-        else f"is {abs(actual_trials - nominal_trials):,} {'below' if actual_trials < nominal_trials else 'above'} the nominal total"
+        else f"I counted {actual_trials:,} eligible trials. With two runs of 40 trials per person I’d expect "
+        f"{nominal_trials:,}, so the tables use each person’s recorded count."
     )
     values = {
         "report_date": datetime.fromisoformat(report["completed_utc"].replace("Z", "+00:00"))
@@ -486,11 +498,7 @@ def render(report):
             split_rows,
             "unseen-splits",
         ),
-        "trial_count_note": escape(
-            f"The source protocol describes two acquisition runs of 40 trials per participant; the saved analysis contains {actual_trials:,} eligible trials, "
-            f"which {count_comparison} of {nominal_trials:,}; all tables retain actual recorded counts rather than assigning 80 trials to every person, "
-            "and the provenance records the inspected files and trial eligibility"
-        ),
+        "trial_count_note": escape(count_comparison),
         "cohort_split_table": table(
             "Participant counts within each source cohort",
             ["Source cohort", "Training", "Validation", "Test"],
@@ -501,20 +509,26 @@ def render(report):
             f"<p><strong>{split.capitalize()}</strong><br />{escape(', '.join(report['splits'][split]))}</p>"
             for split in PARTITION_COUNTS
         ),
-        "preprocessing_details": "All 27 named EEG channels form the common average reference before the same nine central channels are retained; each completed epoch is demeaned, filtered from 8 to 30 Hz in both directions and divided by one root mean square value across its channels and samples; the models use either log power in three fixed frequency bands or trace normalised covariance matrices",
+        "preprocessing_details": (
+            "I subtracted the average across all 27 EEG channels before retaining the nine central channels. "
+            "I removed each channel’s mean, filtered the window in both directions from 8 to 30 Hz, then divided "
+            "by one root mean square value for the entire window. From there I calculated log power in three "
+            "frequency bands and covariance matrices normalised by their trace."
+        ),
         "threshold_rule": escape(
-            f"The threshold rule requires at least {pct(rule['target_participant_macro_accuracy'], 0)} conditional mean participant accuracy, "
-            f"{pct(rule['target_participant_macro_coverage'], 0)} mean participant coverage, {rule['minimum_retained_trials']} accepted validation trials "
-            f"and {rule['minimum_retained_per_participant']} accepted trials for every validation participant; the first qualifying threshold in the fixed ascending grid is used, "
-            f"otherwise the fallback is {rule['fallback_threshold']:.2f}; probabilities have not been independently calibrated"
+            f"I wanted at least {pct(rule['target_participant_macro_accuracy'], 0)} conditional mean accuracy and "
+            f"{pct(rule['target_participant_macro_coverage'], 0)} mean coverage across people, with at least "
+            f"{rule['minimum_retained_trials']} accepted trials overall and {rule['minimum_retained_per_participant']} "
+            "for each validation participant. I took the lowest qualifying threshold on the grid or used "
+            f"{rule['fallback_threshold']:.2f} if none qualified. I didn’t fit a separate probability calibration model."
         ),
         "bootstrap_details": escape(
-            f"The 95% intervals resample complete test participants {report['test_bootstrap']['repeats']:,} times within each source cohort, "
-            "preserving the cohort counts and pairing the two models on the same resampled people; trials are not treated as independent people, "
-            "and the interval is conditional on these fitted models and the observed cohort composition"
+            f"For the 95% intervals I resampled whole test participants {report['test_bootstrap']['repeats']:,} "
+            "times within each cohort. I paired both models on exactly the same resampled people and kept "
+            "the number of people in each cohort fixed."
         ),
         "model_table": table(
-            "Equal participant weighting; test intervals use participant resampling",
+            "Balanced accuracy and Brier score with equal weight for each person",
             [
                 "Model",
                 "Validation balanced accuracy",
@@ -526,7 +540,7 @@ def render(report):
             "unseen-models",
         ),
         "selective_table": table(
-            f"Selected model: {LABELS[selected]} at threshold {selection['threshold']:.2f}",
+            f"{LABELS[selected]} at threshold {selection['threshold']:.2f}",
             [
                 "Partition",
                 "Accepted / all trials",

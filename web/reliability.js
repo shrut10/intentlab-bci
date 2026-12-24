@@ -63,7 +63,12 @@ function update() {
   const group = report.groups.find(g => g.condition === $("condition").value && g.seed === $("seed").value && g.split === $("split").value);
   options("threshold", group.points.map(p => p.threshold), percent);
   const point = group.points.find(p => p.threshold === Number($("threshold").value));
-  $("selection-note").textContent = `Validation target ${group.validation_target_met ? "met" : "not met"}; the validation rule ${group.validation_target_met ? "selected" : "fell back to"} ${percent(group.selected_threshold)}; ${point.threshold === group.selected_threshold ? "the displayed threshold matches that rule" : "the displayed threshold is exploratory"}, with model seeds shown separately`;
+  const rule = group.validation_target_met
+    ? `The ${percent(group.selected_threshold)} threshold met the validation target`
+    : `No threshold met the validation target, so the rule fell back to ${percent(group.selected_threshold)}`;
+  $("selection-note").textContent = point.threshold === group.selected_threshold
+    ? `${rule}, which is the setting shown here.`
+    : `${rule}. The figures here show what would have happened at ${percent(point.threshold)} for this training run.`;
   $("summary").replaceChildren(...[
     [`${point.accepted} / ${point.trials}`, `trials accepted (${percent(point.coverage)})`],
     [`${point.accepted - point.correct}`, `wrong commands among ${point.accepted} accepted`],
@@ -74,7 +79,10 @@ function update() {
     const span = document.createElement("span"); span.textContent = label;
     block.append(strong, span); return block;
   }));
-  $("uncertainty").textContent = `Accepted accuracy: ${percent(point.accepted_accuracy)}; participant bootstrap 95% interval: ${interval(point.accepted_accuracy_ci95)}; coverage interval: ${interval(point.coverage_ci95)}; accuracy is defined in ${point.accuracy_bootstrap_valid}/${report.bootstrap.repeats} resamples; median participant coverage: ${percent(point.median_participant_coverage)}`;
+  const accuracy = point.accepted_accuracy == null
+    ? "There were no commands to score at this threshold"
+    : `Accuracy on accepted trials was ${percent(point.accepted_accuracy)}`;
+  $("uncertainty").textContent = `${accuracy}, with median coverage of ${percent(point.median_participant_coverage)} per person. The 95% bootstrap intervals are ${interval(point.accepted_accuracy_ci95)} for accuracy and ${interval(point.coverage_ci95)} for coverage. Of ${report.bootstrap.repeats} resamples, ${point.accuracy_bootstrap_valid} included at least one command.`;
   plot(group.points, point);
   cells("operating-rows", group.points.map(p => [percent(p.threshold), `${p.accepted} / ${p.trials}`, p.accepted-p.correct, percent(p.coverage), percent(p.accepted_accuracy), `${p.participants_with_commands} / ${group.participant_count}`, `${p.accuracy_bootstrap_valid} / ${report.bootstrap.repeats}`]));
   cells("participant-rows", point.participants.map(p => [p.subject, `${p.accepted} / ${p.trials}`, p.accepted-p.correct, percent(p.coverage), percent(p.accepted_accuracy), percent(p.balanced_accuracy)]));
@@ -117,7 +125,9 @@ function show(data, local) {
   const thresholds = [...$("threshold").options].map(o => o.value);
   if (thresholds.includes(String(report.rule.fallback_threshold))) $("threshold").value = report.rule.fallback_threshold;
   update();
-  $("provenance").textContent = local ? "This local report contains values supplied by the selected file rather than the published IntentLab results; they are not independently verified by this page and remain in this browser; returning to the published study restores the archived comparison" : "This is a descriptive reanalysis of the archived calibration and alignment experiment, with the trained models kept fixed; the same 21 test participants appear in each seed, so seeds do not add independent participants, and no condition met the original validation reliability target";
+  $("provenance").textContent = local
+    ? "These figures come from your file, which stays in this browser. I can check its format here, but I can’t verify how the predictions were made."
+    : "I’ve kept the models fixed while varying the threshold. Each seed is another training run on the same people, so the test group still has 21 participants. None of the conditions met the original validation target.";
   $("explorer").hidden = false;
   $("loading").hidden = true;
 }
@@ -129,7 +139,7 @@ async function loadPublished() {
     show(await response.json(), false);
     $("file-status").textContent = "";
     $("local-report").value = "";
-  } catch (error) { $("loading").hidden = false; $("loading").textContent = `${error.message}; the local tool and downloadable report are linked above`; }
+  } catch (error) { $("loading").hidden = false; $("loading").textContent = `${error.message}. The links above include the local tool and archived report.`; }
 }
 
 for (const id of ["condition", "seed", "split", "threshold"]) $(id).addEventListener("change", update);

@@ -1,4 +1,4 @@
-@import url('/static/base.css?v=paper-1');
+@import url('/static/base.css?v=ink-2');
 
 /* The full measure is for the data, with a narrower column for prose. */
 .report, .command-page, .report-footer {
@@ -8,14 +8,14 @@
 .report, .command-page { padding-top: clamp(2rem, 4vw, 3.55rem); }
 .report-heading, .command-heading { padding-bottom: 1.85rem; }
 .report h1, .command-heading h1 {
-  font-size: clamp(1.9rem, 3.7vw, 3.1rem);
-  line-height: 1.1;
-  letter-spacing: -.036em;
-  max-width: 34ch;
+  font-size: clamp(1.62rem, 2.45vw, 2.12rem);
+  line-height: 1.19;
+  letter-spacing: -.02em;
+  max-width: 46ch;
   margin: 0 0 1.1rem;
 }
 .report-subtitle, .lead {
-  font-size: clamp(1.04rem, 1.55vw, 1.21rem);
+  font-size: clamp(1.02rem, 1.4vw, 1.09rem);
   line-height: 1.55;
   max-width: 75ch;
   margin: 0 0 1.2rem;
@@ -46,7 +46,7 @@
   border-top: 1px solid var(--rule);
 }
 .report h2, .command-page h2 {
-  font-size: clamp(1.45rem, 2.3vw, 1.95rem);
+  font-size: clamp(1.32rem, 2vw, 1.55rem);
   margin: 0 0 1rem;
 }
 .report h3, .command-page h3 { font-size: 1.2rem; margin: 1.7rem 0 .7rem; }
@@ -56,7 +56,7 @@
   margin: .85rem 0 1rem;
   max-width: 79ch;
 }
-.report > .abstract { border-top: 2px solid var(--ink); }
+.report > .abstract { border-top: 1px solid var(--rule); }
 .report section > :last-child { margin-bottom: 0; }
 .citation { font-size: .84em; white-space: nowrap; }
 .report-table-wrap, .table-scroll {
@@ -82,14 +82,14 @@
 }
 :is(.report-table, .audit-table) thead { background: var(--wash); }
 :is(.report-table, .audit-table) td { white-space: nowrap; }
-:is(.report-table, .audit-table) tbody tr:hover { background: #eff7f7; }
+:is(.report-table, .audit-table) tbody tr:hover { background: var(--wash); }
 .table-note { display: block; font-size: .81rem; color: var(--green); }
 .source-files, .source-links, .references ol { padding-left: 1.4rem; max-width: 84ch; font-size: .95rem; }
 .source-files li, .source-links li, .references li { margin: .95rem 0; overflow-wrap: anywhere; }
-.references li:target { background: #fff1cd; outline: 5px solid #fff1cd; }
+.references li:target { background: var(--wash); outline: 5px solid var(--wash); }
 .report section code { overflow-wrap: anywhere; }
 .report-footer {
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--rule);
   display: flex;
   justify-content: space-between;
   gap: .85rem;
@@ -104,14 +104,14 @@
   overflow-wrap: anywhere;
   padding: 1.15rem;
   background: var(--wash);
-  font: .91rem/1.7 var(--sans);
+  font: .91rem/1.7 var(--mono);
 }
 :is(.command-page, .audit) label { display: flex; flex-direction: column; gap: .36rem; font-size: .92rem; font-weight: bold; min-width: 0; }
 :is(.command-page, .audit) :is(button, select), .solid-button, .audit-file input::file-selector-button {
   min-height: 44px;
   border: 1px solid var(--rule);
   color: var(--ink);
-  background: white;
+  background: var(--paper);
   padding: .55rem .85rem;
   border-radius: 2px;
   cursor: pointer;

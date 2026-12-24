@@ -106,7 +106,9 @@ def test_static_app_and_docs_are_available(client):
     assert client.get("/static/styles.css").status_code == 200
     assert client.get("/static/base.css").status_code == 200
     style = client.get("/static/base.css").text
-    assert "Arial" in style and "@font-face" not in style
+    assert "Atkinson Hyperlegible Next" in style and "color-scheme: dark" in style
+    font = client.get("/static/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2")
+    assert font.status_code == 200 and font.content.startswith(b"wOF2")
     assert client.get("/favicon.svg").status_code == 200
     assert "/api/predict" in client.get("/openapi.json").json()["paths"]
     for path in ("/docs", "/redoc"):

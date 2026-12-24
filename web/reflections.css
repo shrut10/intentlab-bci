@@ -161,13 +161,13 @@
 }
 .window-study span {
   grid-column: span 2;
-  color: white;
-  background: #005869;
-  font: bold .85rem/1.5 Arial, Helvetica, sans-serif;
+  color: var(--paper);
+  background: var(--green);
+  font: bold .85rem/1.5 var(--sans);
   text-align: center;
 }
 .window-study span:nth-child(1) { grid-area: 1 / 1 / 2 / 3; }
 .window-study span:nth-child(2) { grid-area: 2 / 2 / 3 / 4; }
 .window-study span:nth-child(3) { grid-area: 3 / 3 / 4 / 5; }
 .window-study span:nth-child(4) { grid-area: 4 / 4 / 5 / 6; }
-.window-study span:nth-child(5) { grid-area: 5 / 5 / 6 / 7; background: #ae3b1c; }
+.window-study span:nth-child(5) { grid-area: 5 / 5 / 6 / 7; background: var(--orange); }

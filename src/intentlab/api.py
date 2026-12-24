@@ -75,16 +75,16 @@ app = FastAPI(
     lifespan=lifespan,
     docs_url=None,
     redoc_url=None,
-    description="Replay public EEG trials from participants excluded from training and run model inference on completed, preprocessed epochs; this research demonstration has no live headset connection or medical use",
+    description="The API uses preprocessed EEG recordings from participants excluded from training. It returns predictions for completed trials and has no live headset connection or medical use.",
 )
 
 
 def branded_docs(response: HTMLResponse, content_id: str) -> HTMLResponse:
     """Keep the standard API tools inside the site's shared visual theme."""
     styles = (
-        '<meta name="theme-color" content="#fdfdfb">'
-        '<link rel="stylesheet" href="/static/base.css?v=paper-1">'
-        '<link rel="stylesheet" href="/static/api-docs.css?v=paper-1">'
+        '<meta name="theme-color" content="#0e1519">'
+        '<link rel="stylesheet" href="/static/base.css?v=ink-2">'
+        '<link rel="stylesheet" href="/static/api-docs.css?v=ink-2">'
     )
     navigation = (
         f'<a class="skip-link" href="#{content_id}">Skip to API documentation</a>'
@@ -122,21 +122,21 @@ def swagger_redirect():
 def api_reference():
     theme = {
         "colors": {
-            "primary": {"main": "#005b70"},
-            "success": {"main": "#005b70"},
-            "http": {"get": "#005b70", "post": "#ad401e"},
-            "responses": {"success": {"color": "#005b70", "backgroundColor": "#eef3f2"}},
-            "text": {"primary": "#15272d", "secondary": "#486067"},
-            "border": {"dark": "#c9d3d4", "light": "#c9d3d4"},
+            "primary": {"main": "#64dfc0"},
+            "success": {"main": "#64dfc0"},
+            "http": {"get": "#64dfc0", "post": "#ffac79"},
+            "responses": {"success": {"color": "#64dfc0", "backgroundColor": "#19272e"}},
+            "text": {"primary": "#f2f6f6", "secondary": "#b6c7cf"},
+            "border": {"dark": "#354951", "light": "#354951"},
         },
         "typography": {
-            "fontFamily": "Arial, Helvetica, sans-serif",
-            "headings": {"fontFamily": "Arial, Helvetica, sans-serif"},
-            "code": {"color": "#15272d", "backgroundColor": "#eef3f2"},
-            "links": {"color": "#005b70", "visited": "#005b70", "hover": "#ad401e"},
+            "fontFamily": "Atkinson Hyperlegible Next, system-ui, sans-serif",
+            "headings": {"fontFamily": "Atkinson Hyperlegible Next, system-ui, sans-serif"},
+            "code": {"color": "#f2f6f6", "backgroundColor": "#19272e"},
+            "links": {"color": "#64dfc0", "visited": "#64dfc0", "hover": "#ffac79"},
         },
-        "sidebar": {"backgroundColor": "#eef3f2", "textColor": "#15272d", "activeTextColor": "#005b70"},
-        "rightPanel": {"backgroundColor": "#15272d", "textColor": "#fdfdfb"},
+        "sidebar": {"backgroundColor": "#19272e", "textColor": "#f2f6f6", "activeTextColor": "#64dfc0"},
+        "rightPanel": {"backgroundColor": "#0a1013", "textColor": "#f2f6f6"},
     }
     response = get_redoc_html(
         openapi_url=app.openapi_url,

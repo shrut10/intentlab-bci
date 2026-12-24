@@ -33,7 +33,7 @@ def render(report):
     for row in sorted(report["summary"], key=lambda item: item["label_fraction"]):
         fraction = row["label_fraction"]
         counts = sorted(set(row["labelled_trials_per_seed"].values()))
-        labelled = ", ".join(str(n) for n in counts)
+        labelled = ", ".join(f"{n:,}" for n in counts)
         result_rows.append(
             [
                 f"{budget_label(fraction)}<br />{labelled} labelled trials",
@@ -55,15 +55,24 @@ def render(report):
             ]
         )
         direction = "higher" if difference > 0 else "lower"
+        comparison = (
+            f"{abs(difference) * 100:.2f} percentage points {direction}" if difference else "no differently"
+        )
         interval_note = (
-            "the participant bootstrap interval includes zero"
+            "the 95% interval includes zero"
             if low <= 0 <= high
-            else "the participant bootstrap interval excludes zero on this known cohort"
+            else "the 95% interval excludes zero in this group"
         )
-        interpretations.append(
-            f"With {labelled} supervised labels, pretrained balanced accuracy was "
-            f"{abs(difference) * 100:.2f} percentage points {direction} than scratch; {interval_note}"
-        )
+        if fraction == 0.1:
+            interpretations.append(
+                f"With {labelled} labels, the pretrained network scored {comparison} on mean balanced "
+                f"accuracy than the network I trained from scratch, and {interval_note}."
+            )
+        else:
+            interpretations.append(
+                f"When I used all {labelled} labels the score after pretraining was {comparison} "
+                f"than the control, and {interval_note}."
+            )
     seed_rows = [
         [
             str(row["seed"]),
@@ -75,20 +84,19 @@ def render(report):
         for row in report["results"]
     ]
     replacements = {
-        "INTERPRETATION": "; ".join(interpretations).replace("; With ", "; with ")
-        + "; these findings are exploratory and do not alter the live decoder",
+        "INTERPRETATION": " ".join(interpretations),
         "RESULTS": table(
-            "Validation only: 22 people, 989 trials; means across three seeds; BA = participant macro balanced accuracy",
+            "Validation on 989 trials from 22 people · Mean balanced accuracy (BA) and Brier score across three seeds",
             ["Source label budget", "Scratch BA", "Pretrained BA", "Scratch Brier", "Pretrained Brier"],
             result_rows,
         ),
         "PAIRED_RESULTS": table(
-            "Pretraining minus scratch; seed averaged paired participant bootstrap, 2,000 resamples; pp = percentage points",
+            "Pretraining minus training from scratch in percentage points (pp) · 2,000 paired bootstrap samples",
             ["Source label budget", "Difference", "95% interval"],
             paired_rows,
         ),
         "SEED_RESULTS": table(
-            "Every completed run; no selection of the best seed",
+            "Results from all three training seeds",
             ["Seed", "Labels", "Training", "Validation BA", "Brier"],
             seed_rows,
         ),
