@@ -49,9 +49,8 @@
 }
 #reflections-list article {
   min-width: 0;
-  border: 1px solid var(--line);
-  background: var(--wash);
-  padding: clamp(1.1rem, 2.3vw, 2rem);
+  padding-block: 1.35rem;
+  border-bottom: 1px solid var(--line);
 }
 #reflections-list h3 {
   margin: 0;
@@ -62,14 +61,12 @@
 #reflections-list p {
   max-width: 76ch;
   margin: .7rem 0 0;
-  color: var(--muted);
+  color: var(--ink);
   line-height: 1.65;
   font-size: 1rem;
 }
 #reflections-list details {
-  border-top: 1px solid var(--line);
-  margin-top: 1.1rem;
-  padding-top: .85rem;
+  margin-top: .9rem;
 }
 #reflections-list summary {
   cursor: pointer;
@@ -127,10 +124,13 @@
 @media (max-width: 760px) {
   #reflections-list li {
     grid-template-columns: minmax(0, 1fr);
-    gap: .8rem;
+    gap: 0;
   }
   #reflections-list li > div {
     padding-top: 0;
+  }
+  #reflections-list article {
+    padding-block: .85rem 1.75rem;
   }
   #reflections-list li::before {
     inset-block-start: .55rem;
@@ -150,3 +150,24 @@
     grid-row: 2;
   }
 }
+
+/* Five one second Welch segments, starting every half second. */
+.window-study > div {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px 0;
+  margin: .8rem 0;
+  border-inline: 1px solid var(--line);
+}
+.window-study span {
+  grid-column: span 2;
+  color: white;
+  background: #005869;
+  font: bold .85rem/1.5 Arial, Helvetica, sans-serif;
+  text-align: center;
+}
+.window-study span:nth-child(1) { grid-area: 1 / 1 / 2 / 3; }
+.window-study span:nth-child(2) { grid-area: 2 / 2 / 3 / 4; }
+.window-study span:nth-child(3) { grid-area: 3 / 3 / 4 / 5; }
+.window-study span:nth-child(4) { grid-area: 4 / 4 / 5 / 6; }
+.window-study span:nth-child(5) { grid-area: 5 / 5 / 6 / 7; background: #ae3b1c; }

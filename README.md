@@ -8,7 +8,7 @@ IntentLab explores how models recognise imagined hand movements in recorded EEG 
 
 [Explore all 945 test trials](https://intentlab-bci.vercel.app/#trial-explorer) to see how a confidence threshold affects different people. At 75% confidence, 24 of 27 commands matched the cue, but 17 of the 21 test participants received no command. One participant accounted for 20 commands. This replay uses the original PhysioNet predictions and leaves the deployed model unchanged.
 
-[Reflections on developments in the field](https://intentlab-bci.vercel.app/#reflections) connects recent papers to specific experiments, the recordings they would require and how to measure the outcome.
+[Reflections on developments in the field](https://intentlab-bci.vercel.app/#reflections) connects recent papers to specific experiments, the recordings they would require and how to measure the outcome. The [weekly research workflow](docs/WEEKLY.md) runs on GitHub and records checks against synthetic or validation data.
 
 [![Tests and container](https://github.com/shrut10/intentlab-bci/actions/workflows/ci.yml/badge.svg)](https://github.com/shrut10/intentlab-bci/actions/workflows/ci.yml)
 

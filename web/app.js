@@ -60,7 +60,7 @@ function stopReplay() {
   if (state.playing) {
     state.request += 1;
     $("decode-button").disabled = false;
-    $("decode-button").textContent = "Run decoder ↗";
+    $("decode-button").textContent = "Run decoder";
   }
   state.replay += 1;
   state.playing = false;
@@ -88,7 +88,7 @@ function fillTrials() {
 function renderTrialMeta() {
   const trial = selectedTrial();
   $("cue-label").textContent =
-    `Cued imagery: ${trial.label === 0 ? "left" : "right"} fist`;
+    `Cue: ${trial.label === 0 ? "left" : "right"} fist`;
   $("recording-id").textContent = trial.id;
   $("trial-badge").textContent =
     `S${String(trial.subject).padStart(3, "0")} · Unseen participant`;
@@ -149,8 +149,7 @@ async function decode(moveCursor = false) {
   } finally {
     if (sequence === state.request) {
       $("decode-button").disabled = false;
-      $("decode-button").innerHTML =
-        'Run decoder <span aria-hidden="true">↗</span>';
+      $("decode-button").textContent = "Run decoder";
     }
   }
 }
@@ -168,7 +167,7 @@ function renderPrediction(prediction, moveCursor, roundTripMs) {
     : "No command";
   $("decision-explanation").textContent = prediction.accepted
     ? `${pct(prediction.confidence, 0)} confidence · ${agrees ? "matches" : "does not match"} the recorded cue`
-    : `The predicted movement is ${label}, with ${pct(prediction.confidence, 0)} confidence, below the selected ${pct(prediction.threshold, 0)} threshold`;
+    : `The model favours the ${label} hand, but its confidence of ${pct(prediction.confidence, 0)} falls below the ${pct(prediction.threshold, 0)} threshold.`;
   $("command-state").textContent = prediction.accepted
     ? `${label} ${label === "left" ? "←" : "→"}`
     : "Abstained";
@@ -216,23 +215,27 @@ function drawWaveform() {
     right = w - 14,
     top = 7,
     bottom = h - 25;
-  ctx.fillStyle = "#000000";
+  const colours = getComputedStyle(canvas);
+  const green = colours.getPropertyValue("--green");
+  const orange = colours.getPropertyValue("--orange");
+  const muted = colours.getPropertyValue("--muted");
+  ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, w, h);
-  ctx.font = '12px "IBM Plex Sans", sans-serif';
+  ctx.font = '12px Arial, sans-serif';
   ctx.lineWidth = 1;
   for (let i = 0; i <= 6; i++) {
     const x = left + ((right - left) * i) / 6;
-    ctx.strokeStyle = "#2c2c2c";
+    ctx.strokeStyle = "#ced9da";
     ctx.beginPath();
     ctx.moveTo(x, top);
     ctx.lineTo(x, bottom + 4);
     ctx.stroke();
-    ctx.fillStyle = "#b1b1b1";
+    ctx.fillStyle = muted;
     ctx.textAlign = "center";
     ctx.fillText((1 + i / 2).toFixed(1), x, h - 9);
   }
   if (!state.prediction || !state.overview) {
-    ctx.fillStyle = "#b1b1b1";
+    ctx.fillStyle = muted;
     ctx.fillText("No signal to display yet", w / 2, h / 2);
     return;
   }
@@ -242,10 +245,12 @@ function drawWaveform() {
     const y = top + spacing * (index + 0.5);
     const name = state.overview.channels[index];
     const dropped = state.prediction.drop_channel === name;
-    ctx.fillStyle = dropped ? "#777777" : "#ededed";
+    const highlighted = name === "C3" || name === "C4";
+    ctx.fillStyle = dropped ? muted : highlighted ? orange : green;
+    ctx.font = `${highlighted ? 'bold ' : ''}12px Arial, sans-serif`;
     ctx.textAlign = "left";
     ctx.fillText(name, 2, y + 3);
-    ctx.strokeStyle = "#202020";
+    ctx.strokeStyle = "#e4ebeb";
     ctx.beginPath();
     ctx.moveTo(left, y);
     ctx.lineTo(right, y);
@@ -254,11 +259,7 @@ function drawWaveform() {
     ctx.beginPath();
     ctx.rect(left, top, right - left, bottom - top);
     ctx.clip();
-    ctx.strokeStyle = dropped
-      ? "#777777"
-      : name === "C3" || name === "C4"
-        ? "#c1afff"
-        : "#a3ed76";
+    ctx.strokeStyle = dropped ? muted : highlighted ? orange : green;
     ctx.lineWidth = 1.1;
     ctx.beginPath();
     values.forEach((value, i) => {
@@ -289,7 +290,7 @@ function drawOcclusion(rows) {
     bar.style.left = `${bar.dataset.left}%`;
   });
   let svg =
-    '<path d="M111 31l14-17 14 17" fill="none" stroke="#b1b1b1"/><ellipse cx="125" cy="125" rx="85" ry="94" fill="#080808" stroke="#b1b1b1"/><path d="M39 102q-20 23 0 43M211 102q20 23 0 43" fill="none" stroke="#b1b1b1"/>';
+    '<path d="M111 31l14-17 14 17" fill="none" stroke="var(--rule)"/><ellipse cx="125" cy="125" rx="85" ry="94" fill="var(--paper)" stroke="var(--rule)"/><path d="M39 102q-20 23 0 43M211 102q20 23 0 43" fill="none" stroke="var(--rule)"/>';
   const positions = [
     [77, 72],
     [125, 66],
@@ -305,7 +306,7 @@ function drawOcclusion(rows) {
     const [x, y] = positions[i];
     const strength = Math.abs(row.right_probability_change) / maximum;
     const radius = 8 + strength * 6;
-    svg += `<circle cx="${x}" cy="${y}" r="${radius}" fill="${row.right_probability_change >= 0 ? "#a3ed76" : "#c1afff"}" fill-opacity="${0.3 + strength * 0.6}"/><circle cx="${x}" cy="${y}" r="3" fill="#ededed"/>${svgText(x, y + 25, row.channel, "middle")}`;
+    svg += `<circle cx="${x}" cy="${y}" r="${radius}" fill="${row.right_probability_change >= 0 ? "var(--green)" : "var(--orange)"}" fill-opacity="${0.3 + strength * 0.6}"/><circle cx="${x}" cy="${y}" r="3" fill="var(--paper)"/>${svgText(x, y + 25, row.channel, "middle")}`;
   });
   $("scalp").innerHTML = svg;
 }
@@ -314,7 +315,7 @@ function drawSpectrum(data) {
   const x = (hz) => 38 + ((hz - 4) / 36) * 380;
   const max = Math.max(...data.power, 1e-8);
   const y = (power) => 166 - (power / max) * 130;
-  let svg = `<rect x="${x(8)}" y="23" width="${x(13) - x(8)}" height="143" fill="#a3ed76" fill-opacity=".08"/><rect x="${x(13)}" y="23" width="${x(30) - x(13)}" height="143" fill="#c1afff" fill-opacity=".08"/>`;
+  let svg = `<rect x="${x(8)}" y="23" width="${x(13) - x(8)}" height="143" fill="var(--green)" fill-opacity=".08"/><rect x="${x(13)}" y="23" width="${x(30) - x(13)}" height="143" fill="var(--orange)" fill-opacity=".08"/>`;
   [0, 0.5, 1].forEach((value) => {
     svg += `<path d="M38 ${y(value * max)}H418" class="svg-grid"/>${svgText(30, y(value * max) + 3, value === 1 ? "peak" : value, "end")}`;
   });
@@ -379,14 +380,14 @@ function renderEvidence() {
   $("metric-score").innerHTML =
     `${(result.participant_balanced_accuracy * 100).toFixed(1)}<span>%</span>`;
   $("metric-ci").textContent =
-    `Chance level 50% · 95% bootstrap interval across participants ${pct(result.bootstrap_95_ci[0])} to ${pct(result.bootstrap_95_ci[1])}`;
+    `Chance is 50%. The 95% bootstrap interval across participants is ${pct(result.bootstrap_95_ci[0])} to ${pct(result.bootstrap_95_ci[1])}.`;
   $("metric-accuracy").innerHTML =
     overview.operating_point.accuracy == null
       ? "N/A"
       : `${(overview.operating_point.accuracy * 100).toFixed(1)}<span>%</span>`;
   const { retained, accuracy, coverage } = overview.operating_point;
   $("metric-coverage").textContent = retained
-    ? `${Math.round(retained * accuracy)} correct out of ${retained} commands at ${pct(overview.threshold, 0)} confidence or higher`
+    ? `${Math.round(retained * accuracy)} correct out of ${retained} commands at ${pct(overview.threshold, 0)} confidence or higher.`
     : "No commands to score";
   $("metric-retained").textContent = pct(coverage);
   $("metric-count").textContent = `${retained} of ${result.n} trials passed the threshold. The cursor stayed still on the other ${result.n - retained}.`;
@@ -404,9 +405,9 @@ function renderEvidence() {
     ["validation", "Validate", "Choose the model and check its confidence rule."],
     ["test", "Test", "Freeze those choices and score the remaining people."],
   ];
-  $("split-strip").innerHTML = stages.map(([key, title, purpose], i) => {
+  $("split-strip").innerHTML = stages.map(([key, title, purpose]) => {
     const count = overview.counts[key];
-    return `<li><strong>0${i+1} / ${title}</strong><span>${count.subjects} people · ${count.trials.toLocaleString("en-GB")} trials</span>${purpose}</li>`;
+    return `<li><strong>${title}</strong><span>${count.subjects} people · ${count.trials.toLocaleString("en-GB")} trials</span><span class="purpose">${purpose}</span></li>`;
   }).join("");
   lineChart(
     "coverage-chart",
@@ -438,7 +439,7 @@ function renderEvidence() {
     bar.style.width = `${bar.dataset.width}%`;
   });
   $("calibration-summary").textContent =
-    `Following temperature scaling fitted on validation participants, the test Brier score is ${result.brier.toFixed(3)} and expected calibration error is ${pct(result.ece)}; lower Brier is better, while the curve compares confidence with observed correctness`;
+    `After temperature scaling on validation participants, the test Brier score was ${result.brier.toFixed(3)} and expected calibration error was ${pct(result.ece)}. A lower Brier score is better. The curve compares confidence with observed accuracy.`;
   lineChart(
     "calibration-chart",
     result.reliability.map((bin) => ({
@@ -455,7 +456,7 @@ function renderEvidence() {
     (row) => !row.trial,
   ).length;
   $("quality-summary").textContent =
-    `Checksum verification covered all 327 source files, with ${recordingExclusions} recordings at a different sampling rate and ${overview.quality_exclusions.length - recordingExclusions} individual trials excluded under the predefined rules; the raw recordings remain available from PhysioNet`;
+    `I checked all 327 files against the published checksums. I excluded ${recordingExclusions} recordings with a different sampling rate and ${overview.quality_exclusions.length - recordingExclusions} individual trials under the predefined rules. The original recordings remain available from PhysioNet.`;
 }
 
 async function replay() {
@@ -521,7 +522,7 @@ async function initialise() {
     $("threshold").value = Math.round(overview.threshold * 100);
     $("threshold-value").textContent = pct(overview.threshold, 0);
     $("threshold-note").textContent =
-      "The cursor only moves if the higher of the two scores reaches this threshold.";
+      "The higher score has to reach this value before the cursor can move.";
     [
       "subject-select",
       "trial-select",
@@ -575,7 +576,7 @@ $("reset-button").addEventListener("click", () => {
   $("replay-status").textContent =
     "Simulated cursor reset to its starting position";
   $("decode-button").disabled = false;
-  $("decode-button").textContent = "Run decoder ↗";
+  $("decode-button").textContent = "Run decoder";
 });
 new ResizeObserver(drawWaveform).observe($("waveform"));
 document.fonts.ready.then(drawWaveform);

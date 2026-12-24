@@ -257,7 +257,7 @@ if (typeof document !== "undefined") {
   const $ = id => document.getElementById(id);
   const stateLabels = {idle: "Instructed rest", left: "Imagine left", right: "Imagine right", other: "Other task", unknown: "Unknown annotation"};
   const outcomeLabels = {correct: "Correct", wrong_hand: "Wrong hand", idle: "During instructed rest", other: "During another task", unknown: "Unknown annotation"};
-  const phaseColours = {idle: "#284e36", left: "#73578e", right: "#326b76", other: "#6b5532", unknown: "#36343b"};
+  const phaseColours = {idle: "#9bc9b9", left: "#005b70", right: "#ad401e", other: "#c8a753", unknown: "#85979d"};
   let published = null, audit = null, local = false, loadToken = 0;
   const originalLead = document.querySelector(".lead").textContent;
   const format = (value, digits = 1) => value === null ? "—" : Number(value).toLocaleString("en-GB", {maximumFractionDigits: digits, minimumFractionDigits: digits});
@@ -358,26 +358,26 @@ if (typeof document !== "undefined") {
     const width = Math.max(280, Math.min(1000, Math.round(canvas.clientWidth) || 1000));
     canvas.setAttribute("viewBox", `0 0 ${width} 220`);
     const x = time => 65 + (width - 85) * (time - slice.start) / (slice.end - slice.start);
-    canvas.append(svg("text", {x: 8, y: 46, fill: "#d2d2d2", "font-size": 13}, "Task"), svg("text", {x: 8, y: 108, fill: "#d2d2d2", "font-size": 13}, "Left"), svg("text", {x: 8, y: 156, fill: "#d2d2d2", "font-size": 13}, "Right"));
-    for (const y of [104, 152]) canvas.append(svg("line", {x1: 65, x2: width - 20, y1: y, y2: y, stroke: "#2c2c2c", "stroke-width": 1}));
+    canvas.append(svg("text", {x: 8, y: 46, fill: "var(--ink)", "font-size": 13}, "Task"), svg("text", {x: 8, y: 108, fill: "var(--ink)", "font-size": 13}, "Left"), svg("text", {x: 8, y: 156, fill: "var(--ink)", "font-size": 13}, "Right"));
+    for (const y of [104, 152]) canvas.append(svg("line", {x1: 65, x2: width - 20, y1: y, y2: y, stroke: "var(--line)", "stroke-width": 1}));
     for (const event of slice.events) {
-      const rect = svg("rect", {x: x(Math.max(slice.start, event.start_s)), y: 25, width: Math.max(0, x(Math.min(slice.end, event.end_s)) - x(Math.max(slice.start, event.start_s))), height: 34, fill: phaseColours[event.state], stroke: "#080808", "stroke-width": .7});
+      const rect = svg("rect", {x: x(Math.max(slice.start, event.start_s)), y: 25, width: Math.max(0, x(Math.min(slice.end, event.end_s)) - x(Math.max(slice.start, event.start_s))), height: 34, fill: phaseColours[event.state], stroke: "#ffffff", "stroke-width": .7});
       rect.append(svg("title", {}, `${stateLabels[event.state]}, ${CommandAudit.timeLabel(event.start_s)} to ${CommandAudit.timeLabel(event.end_s)}`)); canvas.append(rect);
     }
     for (const gap of slice.gaps) {
       const from = Math.max(slice.start, gap.start_s), to = Math.min(slice.end, gap.end_s);
-      const rect = svg("rect", {x: x(from), y: 76, width: x(to) - x(from), height: 93, fill: "#694b48", "fill-opacity": .5, stroke: "#c28f80", "stroke-dasharray": "4 3"});
+      const rect = svg("rect", {x: x(from), y: 76, width: x(to) - x(from), height: 93, fill: "#f6e6e3", "fill-opacity": .5, stroke: "#924531", "stroke-dasharray": "4 3"});
       rect.append(svg("title", {}, `Prediction gap, ${CommandAudit.timeLabel(gap.start_s)} to ${CommandAudit.timeLabel(gap.end_s)}`)); canvas.append(rect);
     }
     for (const command of slice.commands) {
       const cx = x(command.time_s), cy = command.direction === "left" ? 104 : 152, correct = command.outcome === "correct";
-      const marker = correct ? svg("circle", {cx, cy, r: 4.5, fill: "#67e685", stroke: "#080808", "stroke-width": 1}) : svg("path", {d: `M ${cx} ${cy - 5} L ${cx + 5} ${cy} L ${cx} ${cy + 5} L ${cx - 5} ${cy} Z`, fill: "#f09b80", stroke: "#080808", "stroke-width": 1});
+      const marker = correct ? svg("circle", {cx, cy, r: 4.5, fill: "var(--green)", stroke: "#ffffff", "stroke-width": 1}) : svg("path", {d: `M ${cx} ${cy - 5} L ${cx + 5} ${cy} L ${cx} ${cy + 5} L ${cx - 5} ${cy} Z`, fill: "var(--orange)", stroke: "#ffffff", "stroke-width": 1});
       marker.append(svg("title", {}, `${CommandAudit.timeLabel(command.time_s)}, ${command.direction}, ${outcomeLabels[command.outcome]}`)); canvas.append(marker);
     }
     const ticks = width < 600 ? 2 : 4;
     for (let index = 0; index <= ticks; index++) {
       const tick = slice.start + (slice.end - slice.start) * index / ticks;
-      canvas.append(svg("line", {x1: x(tick), x2: x(tick), y1: 177, y2: 183, stroke: "#777"}), svg("text", {x: x(tick), y: 205, "text-anchor": index === 0 ? "start" : index === ticks ? "end" : "middle", "font-size": 13, fill: "#b1b1b1"}, CommandAudit.timeLabel(tick)));
+      canvas.append(svg("line", {x1: x(tick), x2: x(tick), y1: 177, y2: 183, stroke: "#777"}), svg("text", {x: x(tick), y: 205, "text-anchor": index === 0 ? "start" : index === ticks ? "end" : "middle", "font-size": 13, fill: "var(--muted)"}, CommandAudit.timeLabel(tick)));
     }
     text("timeline-caption", `${title} · Time is measured from the start of the recording`);
     text("session-note", `This session contains ${session.command_count} commands, ${session.idle_commands} during instructed rest and ${session.missed_cues} cues without a correct command; annotated duration ${seconds(session.annotated_seconds)}; flagged prediction gaps ${seconds(session.gap_seconds)}; time outside the first and last prediction ${seconds(session.unobserved_edge_seconds)}`);

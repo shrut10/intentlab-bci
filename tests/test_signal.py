@@ -36,3 +36,16 @@ def test_perturbations_are_repeatable_and_do_not_mutate_original():
     assert not a[:, 3].any()
     assert np.all(x == 1)
     assert not np.array_equal(a[:, 0], perturb(x, noise=0.5, seed=1)[:, 0])
+
+
+@pytest.mark.parametrize("shape", [(2, 9, 479), (2, 9, 481), (2, 8, 480), (9, 480)])
+def test_feature_extraction_requires_matched_windows_even_without_preprocess(shape):
+    with pytest.raises(ValueError, match="480 samples"):
+        bandpower(np.ones(shape))
+
+
+def test_feature_extraction_rejects_nonfinite_samples():
+    x = np.zeros((1, 9, 480))
+    x[0, 0, -1] = np.nan
+    with pytest.raises(ValueError, match="finite"):
+        bandpower(x)

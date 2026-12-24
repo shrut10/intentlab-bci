@@ -82,9 +82,9 @@ app = FastAPI(
 def branded_docs(response: HTMLResponse, content_id: str) -> HTMLResponse:
     """Keep the standard API tools inside the site's shared visual theme."""
     styles = (
-        '<meta name="theme-color" content="#000000">'
-        '<link rel="stylesheet" href="/static/base.css?v=field-20261224">'
-        '<link rel="stylesheet" href="/static/api-docs.css?v=field-20261224">'
+        '<meta name="theme-color" content="#fdfdfb">'
+        '<link rel="stylesheet" href="/static/base.css?v=paper-1">'
+        '<link rel="stylesheet" href="/static/api-docs.css?v=paper-1">'
     )
     navigation = (
         f'<a class="skip-link" href="#{content_id}">Skip to API documentation</a>'
@@ -122,21 +122,21 @@ def swagger_redirect():
 def api_reference():
     theme = {
         "colors": {
-            "primary": {"main": "#a3ed76"},
-            "success": {"main": "#a3ed76"},
-            "http": {"get": "#a3ed76", "post": "#b5a3ff"},
-            "responses": {"success": {"color": "#a3ed76", "backgroundColor": "#0b100b"}},
-            "text": {"primary": "#ededed", "secondary": "#b1b1b1"},
-            "border": {"dark": "#2c2c2c", "light": "#2c2c2c"},
+            "primary": {"main": "#005b70"},
+            "success": {"main": "#005b70"},
+            "http": {"get": "#005b70", "post": "#ad401e"},
+            "responses": {"success": {"color": "#005b70", "backgroundColor": "#eef3f2"}},
+            "text": {"primary": "#15272d", "secondary": "#486067"},
+            "border": {"dark": "#c9d3d4", "light": "#c9d3d4"},
         },
         "typography": {
-            "fontFamily": '"IBM Plex Sans", sans-serif',
-            "headings": {"fontFamily": '"IBM Plex Sans", sans-serif'},
-            "code": {"color": "#ededed", "backgroundColor": "#161616"},
-            "links": {"color": "#a3ed76", "visited": "#a3ed76", "hover": "#b5a3ff"},
+            "fontFamily": "Arial, Helvetica, sans-serif",
+            "headings": {"fontFamily": "Arial, Helvetica, sans-serif"},
+            "code": {"color": "#15272d", "backgroundColor": "#eef3f2"},
+            "links": {"color": "#005b70", "visited": "#005b70", "hover": "#ad401e"},
         },
-        "sidebar": {"backgroundColor": "#080808", "textColor": "#ededed", "activeTextColor": "#a3ed76"},
-        "rightPanel": {"backgroundColor": "#0b0b0b", "textColor": "#ededed"},
+        "sidebar": {"backgroundColor": "#eef3f2", "textColor": "#15272d", "activeTextColor": "#005b70"},
+        "rightPanel": {"backgroundColor": "#15272d", "textColor": "#fdfdfb"},
     }
     response = get_redoc_html(
         openapi_url=app.openapi_url,

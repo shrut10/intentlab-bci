@@ -23,6 +23,12 @@ def preprocess(epochs: np.ndarray) -> np.ndarray:
 
 def bandpower(epochs: np.ndarray) -> np.ndarray:
     """27 log-power features: channels × alpha, low-beta and high-beta bands."""
+    # Some offline callers have already preprocessed the input. With a 160
+    # sample segment and 50% overlap, 479 samples yield four segments but
+    # 480 yield five. Enforce the same epoch contract at both entry points.
+    epochs = np.asarray(epochs)
+    if epochs.ndim != 3 or epochs.shape[1:] != (len(CHANNELS), SAMPLES) or not np.isfinite(epochs).all():
+        raise ValueError("Expected a batch of finite EEG with 9 channels and 480 samples")
     f, power = welch(epochs, fs=SFREQ, nperseg=160, axis=-1)
     features = [np.log(np.maximum(power[..., (f >= lo) & (f < hi)].sum(-1), 1e-10)) for lo, hi in BANDS]
     return np.stack(features, axis=-1).reshape(len(epochs), -1)

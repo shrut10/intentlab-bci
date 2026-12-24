@@ -35,3 +35,11 @@ test("the feet comparison counts distinct cues, including those with no command"
     assert.equal(comparison[1].counts[index], hands.filter(e => e.first_command_correct).length);
   }
 });
+
+test("the one sample example describes five overlapping windows in 480 samples", () => {
+  const example = entries.find(entry => entry.windowExample);
+  assert.match(example.source, /Preprint/);
+  assert.equal(1 + Math.floor((480 - 160) / 80), 5);
+  assert.equal(1 + Math.floor((479 - 160) / 80), 4);
+  assert.ok(example.experiment.includes((3821 * 27).toLocaleString("en-GB")));
+});

@@ -105,8 +105,8 @@ def test_static_app_and_docs_are_available(client):
     assert client.get("/static/app.js").status_code == 200
     assert client.get("/static/styles.css").status_code == 200
     assert client.get("/static/base.css").status_code == 200
-    for name in ("ibm-plex-sans-latin-wght-normal", "ibm-plex-serif-latin-600-italic"):
-        assert client.get(f"/static/fonts/{name}.woff2").content.startswith(b"wOF2")
+    style = client.get("/static/base.css").text
+    assert "Arial" in style and "@font-face" not in style
     assert client.get("/favicon.svg").status_code == 200
     assert "/api/predict" in client.get("/openapi.json").json()["paths"]
     for path in ("/docs", "/redoc"):

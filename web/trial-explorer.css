@@ -1,7 +1,7 @@
 #trial-explorer {
   --te-mark: var(--green);
   --te-error: var(--orange);
-  --te-wait: #79828b;
+  --te-wait: #748384;
   --te-rule: color-mix(in srgb, var(--ink) 15%, transparent);
   display: grid;
   grid-template-columns: minmax(19rem, .8fr) minmax(0, 1.5fr);
@@ -9,7 +9,7 @@
   padding: clamp(1rem, 2.5vw, 2rem);
   margin: 0 0 1.5rem;
   background: var(--wash);
-  border: 1px solid var(--line);
+  border-block: 1px solid var(--rule);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -49,16 +49,16 @@
 }
 #trial-explorer .te-presets { display: flex; gap: .45rem; flex-wrap: wrap; }
 #trial-explorer button {
-  background: transparent;
-  border: 1px solid var(--line);
+  background: var(--paper);
+  border: 1px solid var(--rule);
   padding: .4rem .65rem;
   min-height: 2.5rem;
   color: var(--ink);
   cursor: pointer;
   font-size: .82rem;
 }
-#trial-explorer button[aria-pressed="true"],
-#trial-explorer button:hover { border-color: var(--te-mark); color: var(--te-mark); }
+#trial-explorer button[aria-pressed="true"] { background: var(--green); color: white; border-color: var(--green); }
+#trial-explorer button[aria-pressed="false"]:hover { border-color: var(--te-mark); color: var(--te-mark); }
 #trial-explorer .te-legend {
   display: flex;
   justify-content: space-between;

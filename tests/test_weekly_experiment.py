@@ -6,6 +6,7 @@ from scripts.weekly_experiment import experiment, paired_scores, score, validati
 def test_window_control_checks_both_boundaries_and_exact_valid_features():
     result = experiment("robustness")
     assert result["rejected_lengths"]["preprocess"] == [479, 481]
+    assert result["rejected_lengths"]["bandpower"] == [479, 481]
     assert result["features_preserved"]
 
 

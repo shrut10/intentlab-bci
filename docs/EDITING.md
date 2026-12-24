@@ -9,9 +9,9 @@ Local project folder: `/Users/shruthi/Documents/ChatGPT/Career/intentlab-bci`
 | What you want to change | File | Search for |
 |---|---|---|
 | Main title at the very top | `web/index.html` | `Can EEG tell which hand` |
-| Short explanation below it | `web/index.html` | `IntentLab` in the paragraph beneath the title |
+| Short explanation below it | `web/index.html` | `I built IntentLab` |
 | Browser-tab title and search description | `web/index.html` | `<title>` and `name="description"` |
-| Section headings | `web/index.html` | `Experiment`, `Evaluation`, `Interpretation` |
+| Section headings | `web/index.html` | `Replay a recording`, `Results on unseen participants`, `Methods and limitations` |
 | Your motivation | `web/index.html` | `I built IntentLab` |
 | Research timeline and ideas | `web/reflections.js` | `entries` |
 | Trial map instructions and live counts | `web/trial-explorer.js` | `Who gets a response?` |
@@ -87,7 +87,7 @@ Edit `web/reliability.html` for the audit page's explanatory text, `web/reliabil
 
 ## Field notes and experiments
 
-The [timeline](https://intentlab-bci.vercel.app/#reflections) reads the entries in `web/reflections.js` in publication order, newest first. Keep the original publication date, author, source link and publication status with each entry. Explain what the authors actually observed, why it matters to this experiment, what data would still be needed and what you would measure. A research idea is separate from a result. The weekly review can skip a week when there is no useful development.
+The [timeline](https://intentlab-bci.vercel.app/#reflections) reads the entries in `web/reflections.js` in publication order, newest first. Keep the original publication date, author, source link and publication status with each entry. Explain what the authors actually observed, why it matters to this experiment, what data would still be needed and what you would measure. A research idea is separate from a result. The [weekly review on GitHub](WEEKLY.md) can skip a week when there is no useful development.
 
 Run `node --test tests/test_*.cjs` to check the structure, dates, duplicate links and the hand and foot comparison against the saved command logs. Read the original papers to check the claims. The tests cannot verify scientific interpretation.
 
@@ -95,20 +95,20 @@ The [interactive map](https://intentlab-bci.vercel.app/#trial-explorer) uses the
 
 ## Shared typography and layout
 
-The site serves IBM Plex Sans and IBM Plex Serif locally. The serif italic wordmark is shared with the portfolio. Change the background, panel borders and accent colours in `web/base.css`.
+IntentLab uses Arial throughout, falling back to Helvetica or the device’s default sans serif. No web font downloads are needed. Change the background, rules and chart colours in `web/base.css`. The nine dots in `web/favicon.svg` correspond to the selected electrodes, with C3 and C4 enlarged.
 
 `web/base.css` supplies the shared palette and fonts, `web/styles.css` controls the demo layout, and `web/research.css` controls all report layouts, with audit details in `web/reliability.css` and API documentation in `web/api-docs.css`
 
 The demo uses conventional line plots, probability bars, a circular cursor and labelled electrode diagrams, with the EEG signals and prediction outputs taken from the existing saved recordings and API
 
-The introductory electrode diagram is inline SVG in `web/index.html`, while dynamic waveform, scalp and result charts are drawn in `web/app.js`, with font licences alongside the local fonts
+The introductory electrode diagram is inline SVG in `web/index.html`, while dynamic waveform, scalp and result charts are drawn in `web/app.js`.
 
 Quick links: [edit demo wording](https://github.com/shrut10/intentlab-bci/edit/main/web/index.html), [edit dynamic messages](https://github.com/shrut10/intentlab-bci/edit/main/web/app.js), [edit the palette](https://github.com/shrut10/intentlab-bci/edit/main/web/base.css), [edit demo styling](https://github.com/shrut10/intentlab-bci/edit/main/web/styles.css)
 
 
 ## Creator identity and search metadata
 
-The head of `web/index.html` contains the demo's title, description, author, canonical URL, Open Graph/Twitter previews and JSON-LD. It identifies Jayashruthi Rajesh Babu (Shruthi / Jaya) as the creator and links back to the same Person identity at `https://jayashruthi.com/#person`. Keep the canonical URL on the demo itself, since the demo and portfolio case study have different content. The portfolio's editable metadata is in `content/search.js` in `shrut10/NoctraMind-Site`.
+The head of `web/index.html` contains the demo's title, description, author, canonical URL, Open Graph/Twitter previews and JSON-LD. It identifies Jayashruthi Rajesh Babu (Shruthi / Jaya) as the creator and links back to the same Person identity at `https://jayashruthi.com/#person`. Keep the canonical URL on the demo itself, since the demo and portfolio case study have different content. The portfolio's editable metadata is in `content/search.js` in `shrut10/portfolio`.
 
 ## Unlabelled EEG study and timing explanations
 

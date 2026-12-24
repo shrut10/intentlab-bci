@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#fdfdfb" />
   <meta name="description" content="A separate IntentLab experiment evaluates movement decoding in participants excluded from model fitting, using a fixed split of 87 Dreyer2023 participants" />
   <title>Testing new participants | IntentLab</title>
   <link rel="canonical" href="https://intentlab-bci.vercel.app/research/unseen" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/static/research.css?v=field-20261224" />
+  <link rel="stylesheet" href="/static/research.css?v=paper-1" />
   <script defer src="/static/navigation.js"></script>
 </head>
 <body>
@@ -27,12 +27,11 @@
     </nav></header>
   <main id="unseen-report" class="report">
     <header class="report-heading">
-      <p class="report-kicker">Independent recording corpus · Participant separation</p>
       <h1>Testing movement decoding in new participants</h1>
       <p class="report-subtitle">A model might recognise a familiar person’s EEG without learning much about which hand they imagined moving. I wanted to know whether the distinction would hold for someone new, so I set aside every recording from 27 people before training began.</p>
       <p class="byline">Jayashruthi Rajesh Babu · $report_date · Experiment unseen-v1</p>
       <p class="report-status">Recorded EEG analysis with a declared evaluation rule, without a live headset study or clinical validation</p>
-      <div class="report-links"><a href="#finding">Finding ↓</a><a href="#separation">Participant split ↓</a><a href="#participants">Every test participant ↓</a><a href="#reproduce">Data and reproduction ↓</a></div>
+      <div class="report-links"><a href="#finding">Finding</a><a href="#separation">Participant split</a><a href="#participants">Every test participant</a><a href="#reproduce">Data and reproduction</a></div>
     </header>
     <aside class="study-update"><p><strong>The original deployed decoder remains unchanged</strong><br />For this study I used Dreyer2023, trained on 45 people and chose the model using 15 others. This is a separate experiment, not a transfer test of the deployed PhysioNet model. The <a href="/#evidence">interactive demo</a> shows that model’s results on 21 other people.</p></aside>
     <section id="finding" class="abstract">

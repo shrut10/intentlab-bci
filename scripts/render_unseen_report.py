@@ -320,16 +320,16 @@ def participant_plot(metrics):
         f'<svg width="100%" height="{height}" role="img" aria-labelledby="unseen-plot-title unseen-plot-description">',
         '<title id="unseen-plot-title">Balanced accuracy for every reserved test participant</title>',
         '<desc id="unseen-plot-description">Each point represents one participant under the selected model, ordered by participant identifier; the dashed line marks the 50 percent chance reference, and the following table provides the same values and trial counts</desc>',
-        '<text x="2%" y="18" fill="#b1b1b1" font-size="13">Person · Cohort</text>',
-        '<text x="98%" y="18" text-anchor="end" fill="#b1b1b1" font-size="13">Accuracy</text>',
+        '<text x="2%" y="18" fill="var(--muted)" font-size="13">Person · Cohort</text>',
+        '<text x="98%" y="18" text-anchor="end" fill="var(--muted)" font-size="13">Accuracy</text>',
     ]
     for value in (0, 50, 100):
         position = 26 + 52 * value / 100
         elements.append(
-            f'<text x="{position}%" y="38" text-anchor="middle" fill="#b1b1b1" font-size="13">{value}%</text>'
+            f'<text x="{position}%" y="38" text-anchor="middle" fill="var(--muted)" font-size="13">{value}%</text>'
         )
     elements.append(
-        f'<line x1="52%" x2="52%" y1="46" y2="{bottom + 10}" stroke="#b1b1b1" stroke-width="1" stroke-dasharray="4 4" />'
+        f'<line x1="52%" x2="52%" y1="46" y2="{bottom + 10}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4" />'
     )
     for index, person in enumerate(people):
         y = 60 + 20 * index
@@ -339,10 +339,10 @@ def participant_plot(metrics):
         position = 26 + 52 * person["balanced_accuracy"]
         elements.extend(
             [
-                f'<line x1="26%" x2="78%" y1="{y}" y2="{y}" stroke="#262626" stroke-width="1" />',
-                f'<text x="2%" y="{y + 4}" fill="#ededed" font-size="13">{participant} · {cohort}</text>',
-                f'<circle data-participant="{participant}" data-score="{person["balanced_accuracy"]}" cx="{position:.6f}%" cy="{y}" r="4" fill="#39ff14"><title>{participant}, cohort {cohort}, balanced accuracy {score}</title></circle>',
-                f'<text x="98%" y="{y + 4}" text-anchor="end" fill="#ededed" font-size="13">{score}</text>',
+                f'<line x1="26%" x2="78%" y1="{y}" y2="{y}" stroke="var(--line)" stroke-width="1" />',
+                f'<text x="2%" y="{y + 4}" fill="var(--ink)" font-size="13">{participant} · {cohort}</text>',
+                f'<circle data-participant="{participant}" data-score="{person["balanced_accuracy"]}" cx="{position:.6f}%" cy="{y}" r="4" fill="var(--green)"><title>{participant}, cohort {cohort}, balanced accuracy {score}</title></circle>',
+                f'<text x="98%" y="{y + 4}" text-anchor="end" fill="var(--ink)" font-size="13">{score}</text>',
             ]
         )
     elements.extend(

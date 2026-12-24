@@ -318,8 +318,8 @@ def propose(paper, quotes):
         "Pick the strongest verbatim observation about the method or result relevant to the planned test. "
         "Return its zero based quote_index and a single informal but precise British English question in the first "
         "person for IntentLab's author. Start the question with 'Could I', 'Would I', 'How could I' or 'What would I'. "
-        "Ask how a specific aspect of this paper could affect a recorded scalp EEG decoder for imagined left or "
-        "right hand movements. Use 9 to 25 words. No facts, figures, URLs, hype, hyphens or claims of prior work."
+        "Ask about a concrete, surprising detail of the recording and how it could affect a scalp EEG decoder for left or "
+        "right hand movements. Aim for 10 to 14 words. Do not imply a check guarantees accuracy or repeat a list. No facts, figures, URLs, hype, hyphens or claims of prior work."
     )
     user = {
         "title": paper["title"],

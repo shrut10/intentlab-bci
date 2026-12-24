@@ -55,3 +55,69 @@ jobs:
             weekly/experiment.json
           retention-days: 90
           if-no-files-found: error
+
+  review:
+    needs: research
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: weekly-review
+          path: weekly
+      - name: Independently verify and test the proposed entry
+        run: |
+          python scripts/weekly_review.py | tee -a "$GITHUB_STEP_SUMMARY"
+          node --check web/reflections.js
+          node --test tests/test_*.cjs
+          git diff --check
+      - name: Reproduce any positive comparison in this clean job
+        run: |
+          if jq -e '.eligible == true' weekly/experiment.json >/dev/null; then
+            mkdir replicated
+            cp weekly/evidence.json replicated/
+            python scripts/weekly_experiment.py --out replicated
+            cmp weekly/experiment.json replicated/experiment.json
+          fi
+      - name: Publish only a verified note and put any replication proposal on a separate branch
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          gh auth setup-git
+          if ! git diff --quiet -- web/reflections.js; then
+            git add -- web/reflections.js
+            git commit -m "Add a source checked research note to the timeline"
+            git push origin HEAD:main
+            echo "Published a checked note to main." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f replicated/experiment.json ] && jq -e '.eligible == true' replicated/experiment.json >/dev/null; then
+            digest=$(sha256sum replicated/experiment.json | cut -c1-16)
+            branch="research/replicate-$digest"
+            target="experiments/weekly/$digest"
+            if [ -e "$target" ] || [ -n "$(git ls-remote origin refs/heads/$branch)" ]; then
+              echo 'This comparison is already recorded or awaiting review.' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            git switch -c "$branch"
+            mkdir -p "$target"
+            cp replicated/experiment.json "$target/comparison.json"
+            cp replicated/summary.md "$target/README.md"
+            git add -- "$target"
+            git commit -m "Propose an independent replication of a validation gain"
+            git push origin "HEAD:refs/heads/$branch"
+            if ! gh pr create --draft --base main --head "$branch" --title 'Review a validation improvement before independent replication' --body-file "$target/README.md" >> "$GITHUB_STEP_SUMMARY"; then
+              echo "Automatic PR creation unavailable. [Review the comparison](https://github.com/$GITHUB_REPOSITORY/compare/main...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi

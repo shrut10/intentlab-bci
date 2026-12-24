@@ -5,6 +5,20 @@
   // Each experiment is a proposal. Keep completed results tied to their own data.
   const entries = [
     {
+      date: "2026-12-21",
+      source: "Mostafa · Preprint",
+      url: "https://doi.org/10.21203/rs.3.rs-11989564/v1",
+      title: "What could one extra sample give away?",
+      reflection:
+        "I had to read the 97% figure twice. In Mostafa’s reanalysis of EEG recorded inside the ear, the task was to tell fixation from imagined movement. A single sample’s difference in the length of the recordings gave the classifier a clue. The question I’m interested in, which hand someone imagined moving, was much harder to answer.",
+      windowExample: true,
+      report: "https://github.com/shrut10/intentlab-bci/actions/runs/51611826957",
+      reportLabel: "See the original window check",
+      question: "What I changed in IntentLab",
+      experiment:
+        "The demo already required exactly 480 samples. I found I could bypass that check by calling the function that measures power in each frequency band directly. That function now rejects 479 and 481 samples. I ran all 3,821 training and validation trials through both versions and got exactly the same 103,167 values. This protects future experiments without changing the decoder’s accuracy.",
+    },
+    {
       date: "2026-11-20",
       source: "Qiu et al. · Preprint",
       url: "https://arxiv.org/abs/2611.27029v1",
@@ -76,6 +90,23 @@
     return anchor;
   }
 
+  function windows() {
+    const figure = element("figure");
+    figure.className = "window-study";
+    const diagram = element("div");
+    diagram.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 5; i++) {
+      const part = element("span", String(i + 1));
+      diagram.append(part);
+    }
+    figure.append(
+      element("strong", "Three seconds in IntentLab’s frequency analysis"),
+      diagram,
+      element("figcaption", "Each strip covers 160 samples and starts halfway through the previous one. With 480 samples, five strips fit. Take away the last sample and only four fit."),
+    );
+    return figure;
+  }
+
   function comparison(rows) {
     const chart = element("figure");
     chart.append(element("figcaption", "Final session replay across four participants"));
@@ -114,6 +145,7 @@
     meta.append(date, link(entry.source, entry.url));
     const article = element("article");
     article.append(element("h3", entry.title), element("p", entry.reflection));
+    if (entry.windowExample) article.append(windows());
     if (entry.comparison) article.append(comparison(entry.comparison));
     if (entry.report) article.append(link(entry.reportLabel, entry.report));
     const details = element("details");

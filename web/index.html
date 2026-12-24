@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#fdfdfb" />
     <meta
       name="description"
       content="IntentLab by Jayashruthi Rajesh Babu (Shruthi): a recorded EEG brain computer interface experiment with motor imagery predictions, confidence controls and evaluation"
@@ -17,12 +17,12 @@
     <meta property="og:title" content="IntentLab | EEG &amp; BCI by Jayashruthi Rajesh Babu" />
     <meta property="og:description" content="IntentLab by Jayashruthi Rajesh Babu (Shruthi): a recorded EEG brain computer interface experiment with motor imagery predictions, confidence controls and evaluation" />
     <meta property="og:url" content="https://intentlab-bci.vercel.app/" />
-    <meta property="og:image" content="https://jayashruthi.com/projects/intentlab.png?v=field-20261224" />
+    <meta property="og:image" content="https://jayashruthi.com/projects/intentlab.png?v=paper-1" />
     <meta property="og:image:alt" content="IntentLab recorded EEG decoding and confidence controls, by Jayashruthi Rajesh Babu" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="IntentLab | EEG &amp; BCI by Jayashruthi Rajesh Babu" />
     <meta name="twitter:description" content="IntentLab by Jayashruthi Rajesh Babu (Shruthi): a recorded EEG brain computer interface experiment with motor imagery predictions, confidence controls and evaluation" />
-    <meta name="twitter:image" content="https://jayashruthi.com/projects/intentlab.png?v=field-20261224" />
+    <meta name="twitter:image" content="https://jayashruthi.com/projects/intentlab.png?v=paper-1" />
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -79,14 +79,14 @@
 }
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/static/styles.css?v=field-20261224" />
+    <link rel="stylesheet" href="/static/styles.css?v=paper-1" />
     <link rel="stylesheet" href="/static/trial-explorer.css" />
     <link rel="stylesheet" href="/static/reflections.css" />
     <script src="/static/trial-explorer.js" defer></script>
     <script src="/static/reflections.js" defer></script>
-    <script src="/static/app.js?v=field-20261224" defer></script>
-    <script defer src="/static/navigation.js"></script>
-</head>
+    <script src="/static/app.js?v=paper-1" defer></script>
+      <script defer src="/static/navigation.js"></script>
+  </head>
   <body>
     <a class="skip-link" href="#studio">Skip to the experiment</a>
     <header class="site-header">
@@ -105,24 +105,13 @@
     </header>
 
     <main id="top">
-      <section class="hero page-width">
-        <div class="hero-copy">
-          <p class="eyebrow">
-            Motor imagery · Scalp EEG
-          </p>
-          <h1>Can EEG tell which hand you <em>imagined moving?</em></h1>
+      <section class="introduction page-width">
+        <div class="introduction-copy">
+          <h1>Can EEG tell which hand you imagined moving?</h1>
           <p class="hero-description">I built IntentLab to see whether a computer could tell if someone was imagining closing their left or right fist. What interested me just as much was when it should wait before moving the cursor.</p>
-          <p class="hero-context">Try a recording from <a href="https://physionet.org/content/eegmmidb/1.0.0/">PhysioNet</a>, then try different confidence thresholds across all 945 test trials.</p>
-          <div class="hero-actions">
-            <a class="button primary" href="#studio"
-              >Try a recording <span aria-hidden="true">↓</span></a
-            ><a class="text-button" href="#evidence">Explore the test results ↓</a>
-          </div>
+          <p class="study-credit">By <a href="https://jayashruthi.com">Jayashruthi Rajesh Babu</a> · <a href="/research">Read the study</a></p>
         </div>
-        <div
-          class="hero-visual"
-          aria-label="Recording layout and evaluation dataset"
-        >
+        <div class="recording-key">
           <figure class="recording-diagram">
             <div class="recording-schematic">
             <svg viewBox="0 0 270 260" role="img" aria-labelledby="electrode-title electrode-description">
@@ -147,7 +136,6 @@
 
             </svg>
             <div class="channel-pair">
-              <span class="eyebrow">Selected trial</span>
               <svg viewBox="0 0 220 148" role="img" aria-label="C3 and C4 traces from the current trial, on a shared scale">
                 <text x="0" y="14">C3 · Left hemisphere</text>
                 <text x="0" y="90">C4 · Right hemisphere</text>
@@ -158,21 +146,8 @@
               <span id="trace-id">Loading recording…</span>
             </div>
             </div>
-            <figcaption>The decoder uses all nine electrodes. C3 and C4 sit over opposite sides of the motor cortex.</figcaption>
+            <figcaption>All nine electrodes feed the decoder. C3 and C4 sit over opposite sides of the motor cortex.</figcaption>
           </figure>
-          <div class="hero-data">
-            <div>
-              <strong id="people-count">N/A</strong
-              ><span>participants</span>
-            </div>
-            <div>
-              <strong id="trial-count">N/A</strong><span>usable EEG trials</span>
-            </div>
-            <div>
-              <strong id="test-count">N/A</strong><span>test participants</span>
-            </div>
-          </div>
-          <p class="hero-footnote">PhysioNet EEGMMIDB · 160 samples per second</p>
         </div>
       </section>
 
@@ -195,12 +170,9 @@
       <section id="studio" class="studio-section">
         <div class="page-width">
           <div class="section-heading">
-            <div>
-              <p class="eyebrow">01 / Experiment</p>
-              <h2>Decode one trial</h2>
-            </div>
+            <h2>Replay a recording</h2>
             <p>
-              Choose a participant and compare the prediction with the cue they saw. Lower the threshold and run the decoder to see when the cursor moves.
+              Choose a trial from <a href="https://physionet.org/content/eegmmidb/1.0.0/">PhysioNet</a> and compare the prediction with the cue. Lower the threshold and run the decoder to see when the cursor moves.
             </p>
           </div>
           <div class="control-strip">
@@ -232,7 +204,7 @@
               </select></label
             >
             <button class="button primary" id="decode-button" disabled>
-              Run decoder <span aria-hidden="true">↗</span>
+              Run decoder
             </button>
           </div>
 
@@ -240,7 +212,6 @@
             <div class="signal-panel card">
               <div class="card-heading">
                 <div>
-                  <span class="eyebrow">Input</span>
                   <h3>Three seconds of EEG</h3>
                 </div>
                 <span class="badge" id="trial-badge">Unseen participant</span>
@@ -252,7 +223,7 @@
                   aria-label="Nine EEG channels plotted from one to four seconds after the imagery cue"
                 ></canvas>
                 <div class="waveform-footer">
-                  <span>8 to 30 Hz · normalised amplitude</span
+                  <span>8 to 30 Hz · 160 samples per second · normalised amplitude</span
                   ><span>Seconds after the cue →</span>
                 </div>
               </div>
@@ -260,7 +231,7 @@
                 <span id="cue-label">Cued imagery: N/A</span
                 ><span id="recording-id">N/A</span
                 ><a id="csv-link" href="#" aria-disabled="true"
-                  >Download this signal ↓</a
+                  >Download signal (CSV)</a
                 >
               </div>
               <div class="perturbation-controls">
@@ -281,14 +252,13 @@
                 >
               </div>
               <p class="small-note">
-                These repeatable disturbances are applied after preprocessing to test specific sensitivities, without simulating every real headset failure
+                This changes the signal after filtering. A loose electrode on a real headset could affect the recording in other ways.
               </p>
             </div>
 
             <div class="decision-panel card">
               <div class="card-heading">
                 <div>
-                  <span class="eyebrow">Decision</span>
                   <h3 id="decision-title">Ready to decode</h3>
                 </div>
               </div>
@@ -338,7 +308,7 @@
                   ><button class="text-button" id="reset-button">Reset</button>
                 </div>
                 <p id="replay-status" class="small-note" aria-live="polite">
-                  A simulation using recorded EEG, with no headset or physical device connected
+                  The cursor uses recorded EEG. No headset is connected.
                 </p>
                 <details class="timings">
                   <summary>How long did the prediction take?</summary>
@@ -354,10 +324,9 @@
             <div class="card sensitivity-panel">
               <div class="card-heading">
                 <div>
-                  <span class="eyebrow">Channel sensitivity</span>
                   <h3>Effect of removing an electrode</h3>
                 </div>
-                <span class="badge">Channel removal</span>
+
               </div>
               <div class="sensitivity-content">
                 <svg
@@ -368,11 +337,11 @@
                 ></svg>
                 <div>
                   <p>
-                    Each electrode is set to zero in turn to measure the change in the model’s probability of <strong>right fist imagery</strong>
+                    I set each channel to zero in turn and measured the change in the predicted probability of <strong>right fist imagery</strong> in percentage points (pp).
                   </p>
                   <div id="occlusion-bars" class="occlusion-bars"></div>
                   <p class="small-note">
-                    The schematic shows model sensitivity to channel removal, which cannot establish where a thought originates in the brain
+                    Larger circles indicate a bigger effect on this prediction. They cannot tell us where a thought originates.
                   </p>
                 </div>
               </div>
@@ -380,7 +349,6 @@
             <div class="card spectrum-panel">
               <div class="card-heading">
                 <div>
-                  <span class="eyebrow">Frequency content</span>
                   <h3>Power across frequencies</h3>
                 </div>
               </div>
@@ -395,7 +363,7 @@
                 ><span><i class="beta-dot"></i> Beta · 13 to 30 Hz</span>
               </div>
               <p class="small-note">
-                Average power across the displayed channels, with the filter informed by motor imagery research <a href="/research#ref-1" aria-label="Reference 1: motor imagery research">[1]</a>; the spectrum alone cannot identify the imagined movement
+                I averaged power across the nine channels and selected the frequency bands using <a href="/research#ref-1">earlier motor imagery research</a>. The spectrum alone cannot identify the imagined movement.
               </p>
             </div>
           </div>
@@ -405,15 +373,15 @@
       <section id="evidence" class="page-width evidence-section">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">02 / PhysioNet evaluation</p>
             <h2>Results on unseen participants</h2>
           </div>
           <p>
             For the decoder to work for someone new, it needs to recognise the imagined movement without relying on familiar patterns in one person’s EEG. That’s why I kept each person’s recordings together and split the study into three groups.
           </p>
         </div>
+        <p class="study-counts">Of the <strong id="people-count">106</strong> people with usable recordings in the <a href="https://physionet.org/content/eegmmidb/1.0.0/">PhysioNet dataset</a>, <strong id="test-count">21</strong> were reserved for the final test. Here’s how I used the <strong id="trial-count">4,766</strong> trials.</p>
         <ol class="study-steps" id="split-strip"></ol>
-        <p class="test-intro">The <a href="#studio">demo above</a> lets you replay the first six usable trials from each of the 21 test participants. The results below include all 945 test trials. First, I scored how well the model distinguished left from right. Then I counted how often it was confident enough to move the cursor.</p>
+        <p class="test-intro">The <a href="#studio">demo above</a> replays each test participant’s first six usable trials. The results below include all 945 test trials. First, I scored how well the model distinguished left from right. Then I counted how often it was confident enough to move the cursor.</p>
         <div class="metric-row">
           <div class="metric-card">
             <span>Balanced accuracy across participants</span
@@ -438,7 +406,6 @@
           <div class="card model-comparison">
             <div class="card-heading">
               <div>
-                <span class="eyebrow">Candidate models</span>
                 <h3>Model comparison</h3>
               </div>
             </div>
@@ -462,7 +429,6 @@
           <div class="card">
             <div class="card-heading">
               <div>
-                <span class="eyebrow">Accuracy and coverage</span>
                 <h3>Confidence thresholds</h3>
               </div>
             </div>
@@ -481,32 +447,29 @@
           <div class="card">
             <div class="card-heading">
               <div>
-                <span class="eyebrow">Participant variation</span>
                 <h3>Results by participant</h3>
               </div>
             </div>
             <div id="participant-chart" class="participant-chart"></div>
             <p class="small-note">
-              Each bar includes all eligible test trials for one participant, while the demonstration uses their first six valid trials without selecting for successful predictions
+              Each bar shows one person’s balanced accuracy across all 45 test trials. The dotted line marks chance at 50%.
             </p>
           </div>
           <div class="card">
             <div class="card-heading">
               <div>
-                <span class="eyebrow">Signal disturbances</span>
                 <h3>Sensitivity to signal disturbances</h3>
               </div>
             </div>
             <div id="robustness-chart" class="robustness-chart"></div>
             <p class="small-note">
-              The selected model remains frozen while these disturbances measure sensitivity under specific conditions, without establishing suitability for a wearable or assistive device
+              The model stays fixed throughout. These comparisons show how it copes with a specific disturbance. Live control would need separate testing.
             </p>
           </div>
         </div>
         <details class="methods-details">
           <summary>
             Inspect calibration, confusion matrix and data exclusions
-            <span>+</span>
           </summary>
           <div class="methods-grid">
             <div>
@@ -523,7 +486,7 @@
               <h3>Every prediction, including errors</h3>
               <div id="confusion-matrix"></div>
               <p class="small-note">
-                Rows: recorded label · Columns: model prediction · All test trials before abstention
+Rows show the cue and columns show the prediction across all test trials before abstention.
               </p>
               <h4>Data quality audit</h4>
               <p id="quality-summary"></p>
@@ -531,7 +494,7 @@
                 href="https://github.com/shrut10/intentlab-bci/blob/main/data/derived/manifest.json"
                 target="_blank"
                 rel="noopener"
-                >Full provenance and exclusions ↗</a
+                >Full provenance and exclusions</a
               >
             </div>
           </div>
@@ -542,13 +505,11 @@
         <div class="page-width">
           <div class="section-heading">
             <div>
-              <p class="eyebrow">03 / Interpretation</p>
               <h2>Methods and limitations</h2>
             </div>
           </div>
           <div class="notes-grid">
             <article>
-              <span class="note-number">01</span>
               <h3>The main research question</h3>
               <p>
                 How often can I expect the cursor to go the right way for a new user, and how often would they be left waiting?
@@ -558,20 +519,18 @@
               </p>
             </article>
             <article>
-              <span class="note-number">02</span>
               <h3>Limits of the evidence</h3>
               <p>
                 The <a href="/research#results">original model</a> scored above chance, but it rarely gave a command at the fallback threshold.
               </p>
               <p>
-                Visual cues, eye movements and muscle artefacts may contribute to the predictions, so classification performance alone cannot demonstrate that the model has isolated motor intention
+                Visual cues, eye movements and muscle artefacts may contribute to the predictions, so classification performance alone cannot demonstrate that the model has isolated motor intention.
               </p>
             </article>
             <article>
-              <span class="note-number">03</span>
               <h3>Further evaluation</h3>
               <p>
-                I repeated the comparison with <a href="/research/unseen">a separate dataset from Dreyer and colleagues</a>. I trained new models and tested on 27 people, so the result tells us about that experiment, not how the PhysioNet decoder would transfer.
+                I repeated the comparison with <a href="/research/unseen">a separate dataset from Dreyer and colleagues</a>. I trained new models and tested on 27 people, so I still don’t know how well the original PhysioNet decoder would transfer.
               </p>
               <p>
                 I also checked <a href="/research/commands">how often the cursor would move during rest</a> using recordings from four people. Neither study tested live control.
@@ -582,25 +541,25 @@
             <div>
               <h3>Reports and source material</h3>
               <p>
-                Reports cover the original experiment, calibration, pretraining, participant reliability and command behaviour on an independent recording corpus
+                You can inspect the predictions, repeat the analyses or try the exercise with a class.
               </p>
             </div>
-            <div><a href="/research/unseen">New participant study ↗</a><a href="/research/commands">Command audit and session study ↗</a><a href="/research">Research report and references ↗</a><a href="/research/adaptation">Calibration and alignment comparison ↗</a><a href="/research/reliability">Participant reliability audit ↗</a><a href="/research/pretraining">Unlabelled EEG learning study ↗</a><a href="https://github.com/shrut10/intentlab-bci/blob/main/docs/TEACHING.md">20 minute teaching exercise ↗</a><a href="https://physionet.org/content/eegmmidb/1.0.0/"
+            <div><a href="/research/unseen">New participant study</a><a href="/research/commands">Command audit and session study</a><a href="/research">Research report and references</a><a href="/research/adaptation">Calibration and alignment comparison</a><a href="/research/reliability">Participant reliability audit</a><a href="/research/pretraining">Unlabelled EEG learning study</a><a href="https://github.com/shrut10/intentlab-bci/blob/main/docs/TEACHING.md">20 minute teaching exercise</a><a href="https://physionet.org/content/eegmmidb/1.0.0/"
                 target="_blank"
                 rel="noopener"
-                >PhysioNet dataset & licence ↗</a
+                >PhysioNet dataset & licence</a
               ><a
                 href="https://arxiv.org/abs/1611.08024"
                 target="_blank"
                 rel="noopener"
-                >EEGNet architecture paper ↗</a
+                >EEGNet architecture paper</a
               ><a
                 href="https://github.com/shrut10/intentlab-bci/blob/main/docs/WALKTHROUGH.md"
                 target="_blank"
                 rel="noopener"
-                >Experiment walkthrough ↗</a
+                >Experiment walkthrough</a
               ><a href="/docs" target="_blank" rel="noopener"
-                >API documentation ↗</a
+                >API documentation</a
               >
             </div>
           </div>
@@ -609,7 +568,6 @@
       <section id="reflections" class="page-width" aria-labelledby="field-heading">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">04 / Field notes</p>
             <h2 id="field-heading">Reflections on developments in the field</h2>
           </div>
           <p>When I read about a new brain computer interface, I want to know which part I could test with the recordings I have, and where I’d need to start collecting different data.</p>

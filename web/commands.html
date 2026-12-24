@@ -30,10 +30,9 @@
   </header>
   <main id="command-report" class="command-page">
     <header class="command-heading">
-      <p class="eyebrow">Recorded EEG · Command evaluation</p>
       <h1>Audit commands over time</h1>
       <p class="lead">I wanted to know what happens between cues. Replay a session and check when the decoder would move the cursor while someone was asked to rest, then see how many useful commands it loses when I add a task detector.</p>
-      <p class="scope-note">Rest intervals are inferred from the experimental instructions, rather than a measurement of whether someone intended to act; this is a recorded data study and does not establish reliable live control</p>
+      <p class="scope-note">I counted rest from the instructions on screen. The recordings cannot tell me whether the person actually intended to act, or how they would respond to a live cursor.</p>
       <div class="page-links"><a href="#inspect">Inspect the results</a><a href="#reuse">Use your own predictions</a><a href="#methods">Methods and sources</a></div>
     </header>
 
@@ -43,7 +42,7 @@
     <noscript><p class="error-message">This viewer needs JavaScript to display the saved results; you can still read the <a href="https://github.com/shrut10/intentlab-bci/blob/main/docs/COMMANDS.md">methods and local audit instructions</a></p></noscript>
 
     <section id="inspect" class="audit-section" aria-labelledby="inspect-title" hidden>
-      <div class="section-heading"><div><p class="eyebrow">01 · Operating rule</p><h2 id="inspect-title">Read the recorded results</h2></div><button id="download-audit" class="solid-button secondary" type="button">Download this audit</button></div>
+      <div class="section-heading"><div><h2 id="inspect-title">Read the recorded results</h2></div><button id="download-audit" class="solid-button secondary" type="button">Download this audit</button></div>
       <p id="report-provenance" class="provenance"></p>
       <div class="controls">
         <label>Model condition<select id="command-condition"></select></label>
@@ -55,14 +54,14 @@
       <p id="exposure-note" class="small-note"></p>
 
       <h3>Every participant</h3>
-      <p class="small-note">Participants with no commands remain in the table; the pooled figures above can conceal substantial differences between people</p>
+      <p class="small-note">I’ve kept everyone in the table, including people who received no commands, because the pooled figures can hide those differences.</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Participant results, scroll horizontally if needed">
         <table class="audit-table"><caption>Outcomes under the displayed operating rule</caption><thead><tr><th scope="col">Participant</th><th scope="col">Commands</th><th scope="col">Idle commands / min</th><th scope="col">First command correct / cues</th><th scope="col">Cues without a correct command</th><th scope="col">Median time to correct command</th><th scope="col">Latency observations</th></tr></thead><tbody id="command-participants"></tbody></table>
       </div>
     </section>
 
     <section id="timeline-section" class="audit-section" aria-labelledby="timeline-title" hidden>
-      <div class="section-heading"><div><p class="eyebrow">02 · Recorded sequence</p><h2 id="timeline-title">Inspect a session</h2></div></div>
+      <div class="section-heading"><div><h2 id="timeline-title">Inspect a session</h2></div></div>
       <p class="section-intro">The upper row shows the annotated task, and the two command rows show what the policy emitted; shaded gaps mark missing prediction intervals; they are not removed from the idle exposure denominator</p>
       <div class="controls timeline-controls">
         <label>Participant and session<select id="command-session"></select></label>
@@ -80,7 +79,7 @@
     </section>
 
     <section id="reuse" class="audit-section" aria-labelledby="reuse-title">
-      <p class="eyebrow">03 · Reuse the audit</p><h2 id="reuse-title">Inspect your own prediction stream</h2>
+      <h2 id="reuse-title">Inspect your own prediction stream</h2>
       <p class="section-intro">Create an audit from timestamped predictions and annotated intervals using the local Python tool, then open its JSON report here; your file stays in this browser and is never uploaded; the viewer displays supplied results without independently verifying their source</p>
       <div class="file-controls"><label class="solid-button file-button" for="local-command-audit">Open a local audit JSON<input id="local-command-audit" type="file" accept=".json,application/json" /></label><button id="restore-study" class="solid-button secondary" type="button" disabled>Restore the published study</button></div>
       <p class="small-note">Command audit schema 1.0 · Maximum file size 5 MB · Keep your original report because a page refresh restores the published study</p>
@@ -88,7 +87,7 @@
     </section>
 
     <section id="methods" class="audit-section methods" aria-labelledby="methods-title">
-      <p class="eyebrow">04 · Interpretation</p><h2 id="methods-title">About the published study</h2>
+      <h2 id="methods-title">About the published study</h2>
       <p>The published study uses Zhou2016 recordings from four people, with separate sessions for training, validation and testing; the comparison asks whether a model trained with instructed rest emits fewer unwanted commands than one trained only to distinguish movement classes, while session separation assesses later recordings from these same people, rather than transfer to new participants</p>
       <p>The operating rule is chosen using validation data and then kept fixed for the test session; a command needs a high enough score for the selected agreement time, with another command blocked until the previous direction is released and the cooldown has passed</p>
       <p>Waiting can reduce unwanted commands while also leaving intended actions unanswered, so idle activations, missed cues, repeated commands and latency must be read together</p>
